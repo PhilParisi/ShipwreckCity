@@ -3,7 +3,9 @@
  *
  * Runs attached to a private Google Sheet and answers two pages on the website:
  *   - dive-signup.html  dive slots and sign-ups (Slots and Signups tabs)
- *   - hub.html          the team's editable task list (Tasks and Changes tabs)
+ *   - hub.html          the team's editable task list and bulletin board
+ *                       and dive site ideas (Tasks, Ideas, Dive Site Ideas
+ *                       and Changes tabs)
  * See SETUP.md in this folder.
  *
  * No secrets are in this file. This repo is public, so they live in Apps
@@ -16,13 +18,16 @@
  *   - nothing at all without the right password or key
  *   - dive page, with the password: upcoming slots and the NAMES signed up.
  *     Email addresses stay in the Sheet and are never sent to the website.
- *   - hub, with the key: the task list, and the ability to change it
+ *   - hub, with the key: the task list and bulletin board, and the ability
+ *     to change them
  */
 
 var SLOTS_SHEET   = 'Slots';
 var SIGNUPS_SHEET = 'Signups';
 var TASKS_SHEET   = 'Tasks';
 var CHANGES_SHEET = 'Changes';
+var IDEAS_SHEET   = 'Ideas';
+var SITES_SHEET   = 'Dive Site Ideas';
 
 var SEND_CONFIRMATION_EMAIL = true;
 var CONTACT_EMAIL = 'phil@shipwreckcity.org';
@@ -40,7 +45,9 @@ var TASK_HEADERS = ['ID', 'Person', 'List', 'Task', 'Status', 'Due', 'Notes', 'T
 var TASK_LISTS   = ['Priority', 'Simmering'];
 var TASK_STATUS  = ['not started', 'in progress', 'done'];
 
-var HUB_ACTIONS = { tasks: true, saveTask: true, deleteTask: true };
+var IDEA_HEADERS = ['ID', 'Idea', 'Details', 'Feasibility', 'Added By', 'Added At', 'Updated At', 'Updated By'];
+
+var HUB_ACTIONS = { tasks: true, saveTask: true, deleteTask: true, ideas: true, saveIdea: true, deleteIdea: true };
 
 /** Run once from the editor: creates the tabs with their headers. */
 function setup() {
@@ -49,6 +56,8 @@ function setup() {
   ensureSheet_(ss, SIGNUPS_SHEET, ['Signed Up At', 'Slot', 'Name', 'Email', 'Slot ID']);
   ensureSheet_(ss, TASKS_SHEET,   TASK_HEADERS);
   ensureSheet_(ss, CHANGES_SHEET, ['Time', 'Who', 'Action', 'Person', 'Task']);
+  ensureSheet_(ss, IDEAS_SHEET,   IDEA_HEADERS);
+  ensureSheet_(ss, SITES_SHEET,   IDEA_HEADERS);
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -68,6 +77,9 @@ function ensureSheet_(ss, name, headers) {
  *   hub:       { action: 'tasks',      key }
  *              { action: 'saveTask',   key, editor, task }
  *              { action: 'deleteTask', key, editor, id }
+ *              { action: 'ideas',      key, board }            board: 'ideas' or 'sites'
+ *              { action: 'saveIdea',   key, editor, board, idea }
+ *              { action: 'deleteIdea', key, editor, board, id }
  */
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -88,6 +100,9 @@ function doPost(e) {
     if (req.action === 'tasks')      return reply_({ ok: true, tasks: readTasks_() });
     if (req.action === 'saveTask')   return reply_(saveTask_(req));
     if (req.action === 'deleteTask') return reply_(deleteTask_(req));
+    if (req.action === 'ideas')      return reply_({ ok: true, ideas: readIdeas_(req.board) });
+    if (req.action === 'saveIdea')   return reply_(saveIdea_(req));
+    if (req.action === 'deleteIdea') return reply_(deleteIdea_(req));
     return reply_({ ok: false, error: 'bad_request' });
   } catch (err) {
     console.error(err);
@@ -377,4 +392,87 @@ function deleteTask_(req) {
   sheet.deleteRow(row);
   logChange_(editor, 'deleted', old[1], old[3]);
   return { ok: true, tasks: readTasks_() };
+}
+
+// ── Hub boards: Bulletin Board and Future Dive Site Ideas ────────────────
+// Free-form entries, not assigned to anyone. Each board has its own tab,
+// created the first time it's needed (no need to rerun setup). An entry has
+// the text, optional details, an optional feasibility rating, and who added it.
+
+var BOARDS = { ideas: IDEAS_SHEET, sites: SITES_SHEET };
+var FEASIBILITY = ['', 'easy', 'some work', 'challenging'];   // green, yellow, red; '' = not rated
+
+function boardSheet_(board) {
+  return ensureSheet_(SpreadsheetApp.getActiveSpreadsheet(), BOARDS[board] || BOARDS.ideas, IDEA_HEADERS);
+}
+
+function readIdeas_(board) {
+  var sheet   = boardSheet_(board);
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  var display = sheet.getRange(2, 1, lastRow - 1, IDEA_HEADERS.length).getDisplayValues();
+  var ideas   = [];
+  display.forEach(function (row, i) {
+    var text = String(row[1] || '').trim();
+    if (!text) return;
+    var id = row[0];
+    if (!id) {
+      id = Utilities.getUuid().slice(0, 8);
+      sheet.getRange(i + 2, 1).setValue(id);
+    }
+    var feasibility = String(row[3] || '').trim().toLowerCase();
+    ideas.push({ id: id, idea: text, details: row[2], feasibility: FEASIBILITY.indexOf(feasibility) >= 0 ? feasibility : '',
+                 addedBy: row[4], addedAt: row[5], updatedAt: row[6], updatedBy: row[7] });
+  });
+  return ideas;
+}
+
+/** Adds an entry (no id) or replaces one. Only an empty entry is refused; last save wins. */
+function saveIdea_(req) {
+  var board   = BOARDS[req.board] ? req.board : 'ideas';
+  var editor  = cleanEditor_(req);
+  var d       = req.idea || {};
+  var text    = String(d.idea || '').trim().slice(0, MAX_TASK_LENGTH);
+  var details = String(d.details || '').trim().slice(0, MAX_TASK_LENGTH);
+  var feas    = String(d.feasibility || '').trim().toLowerCase();
+  var by      = String(d.addedBy || '').trim().slice(0, MAX_NAME_LENGTH);
+  if (!text) return { ok: false, error: 'bad_task' };
+  if (FEASIBILITY.indexOf(feas) < 0) feas = '';
+
+  var sheet = boardSheet_(board);
+  var now   = new Date().toISOString();
+  var id    = String(d.id || '');
+  var row, addedAt;
+  if (id) {
+    row = findTaskRow_(sheet, id);
+    if (!row) return { ok: false, error: 'not_found', ideas: readIdeas_(board) };
+    var old = sheet.getRange(row, 1, 1, IDEA_HEADERS.length).getDisplayValues()[0];
+    addedAt = old[5];
+    by      = by || old[4];
+  } else {
+    id      = Utilities.getUuid().slice(0, 8);
+    row     = sheet.getLastRow() + 1;
+    addedAt = now;
+  }
+
+  var range = sheet.getRange(row, 1, 1, IDEA_HEADERS.length);
+  range.setNumberFormat('@');
+  range.setValues([[id, plainText_(text), plainText_(details), feas, plainText_(by || editor), addedAt, now, plainText_(editor)]]);
+
+  logChange_(editor, (d.id ? 'edited ' : 'added ') + (board === 'sites' ? 'dive site idea' : 'idea'), '', text);
+  return { ok: true, ideas: readIdeas_(board) };
+}
+
+function deleteIdea_(req) {
+  var board  = BOARDS[req.board] ? req.board : 'ideas';
+  var editor = cleanEditor_(req);
+  var sheet  = boardSheet_(board);
+  var row    = findTaskRow_(sheet, String(req.id || ''));
+  if (!row) return { ok: false, error: 'not_found', ideas: readIdeas_(board) };
+
+  var old = sheet.getRange(row, 1, 1, IDEA_HEADERS.length).getDisplayValues()[0];
+  sheet.deleteRow(row);
+  logChange_(editor, 'deleted ' + (board === 'sites' ? 'dive site idea' : 'idea'), '', old[1]);
+  return { ok: true, ideas: readIdeas_(board) };
 }

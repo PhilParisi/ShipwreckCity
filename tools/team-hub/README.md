@@ -11,6 +11,9 @@
   Once the Google backend is connected (`tools/google-backend/SETUP.md`), the
   team edits these on the page and they're saved in the shared Google Sheet.
   Until then the page shows the lists from the private content file, read-only.
+- a **Bulletin Board** of general ideas and **Future Dive Site Ideas** (each
+  with a submitter and a green/yellow/red feasibility rating). Both are stored
+  in their own tabs of the same Google Sheet and editable by anyone on the hub
 - **Shipwreck City Guiding Principles** and **Guidelines for Events and
   Project Socialization**
 

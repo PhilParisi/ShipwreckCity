@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-57LGQFRM4Y"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-57LGQFRM4Y');
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lake Union Shipwreck Tour — Seattle Eco-Tourism | Shipwreck City</title>
+  <meta name="description" content="Hunt for shipwrecks on Seattle's Lake Union. Watch a live underwater robot explore famous wrecks and unexplored targets, with a local historian aboard. Half or full day.">
+  <meta property="og:title" content="The Lake Union Shipwreck Tour | Shipwreck City">
+  <meta property="og:description" content="A half or full day on Seattle's Lake Union hunting for shipwrecks, with live underwater robot video on board and a local historian. The only tour of its kind in Seattle.">
+  <meta property="og:image" content="https://shipwreckcity.org/img/main-fieldwork/rov1.webp">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://shipwreckcity.org/tours">
+  <link rel="canonical" href="https://shipwreckcity.org/tours">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TouristTrip",
+    "name": "The Lake Union Shipwreck Tour",
+    "description": "A half or full day on Seattle's Lake Union hunting for shipwrecks. Live underwater robot (ROV) video on board, a local historian, visits to famous wrecks such as the JE Boyden and the Kahlenberg, and dives on unexplored sonar targets.",
+    "touristType": ["Eco-tourism", "History enthusiasts", "Families", "Groups"],
+    "image": "https://shipwreckcity.org/img/main-fieldwork/rov1.webp",
+    "url": "https://shipwreckcity.org/tours",
+    "provider": { "@type": "Organization", "name": "Shipwreck City", "url": "https://shipwreckcity.org" },
+    "itinerary": { "@type": "Place", "name": "Lake Union, Seattle, Washington" }
+  }
+  </script>
+  <link rel="icon" type="image/png" href="img/thumbnails/favicon_master.png">
+  <link rel="apple-touch-icon" href="img/thumbnails/favicon_master.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=block">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .tour-lead {
+      font-family: var(--font-serif); font-size: 22px; line-height: 1.7; color: var(--text-primary);
+      max-width: 860px; margin: 0 0 32px;
+    }
+    .tour-facts {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px;
+      background: var(--border); border: 1px solid var(--border); margin-bottom: 36px;
+    }
+    .tour-fact { background: var(--bg-card); padding: 22px 20px; }
+    .tour-fact-label { font-family: var(--font-body); font-size: 14px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+    .tour-fact-val { font-family: var(--font-display); font-size: 26px; letter-spacing: 1px; color: var(--text-primary); margin-top: 6px; line-height: 1.15; }
+    .tour-ctas { display: flex; gap: 16px; flex-wrap: wrap; }
+
+    .tour-only {
+      margin: 56px 0 0; padding: 26px 30px; border: 1px solid var(--accent); border-left-width: 4px;
+      background: rgba(74, 158, 186, 0.08);
+      font-family: var(--font-serif); font-size: 20px; line-height: 1.6; color: var(--text-primary);
+    }
+    .tour-only strong { font-family: var(--font-display); font-weight: normal; font-size: 26px; letter-spacing: 1px; color: var(--accent); display: block; margin-bottom: 4px; }
+
+    .tour-h2 { font-family: var(--font-display); font-size: 44px; letter-spacing: 1px; color: var(--text-primary); margin: 0 0 8px; }
+    .tour-sub { font-family: var(--font-serif); font-style: italic; font-size: 18px; color: var(--text-muted); margin: 0 0 36px; }
+
+    .tour-step {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+      padding: 44px 0; border-top: 1px solid var(--border);
+    }
+    .tour-step:nth-child(even) .tour-step-media { order: -1; }
+    .tour-step-num { font-family: var(--font-display); font-size: 56px; color: var(--accent); line-height: 1; }
+    .tour-step h3 { font-family: var(--font-display); font-size: 36px; letter-spacing: 1px; color: var(--text-primary); margin: 6px 0 14px; font-weight: normal; }
+    .tour-step p { font-family: var(--font-serif); font-size: 18px; line-height: 1.8; color: var(--text-mid); margin: 0 0 12px; }
+    .tour-step p a { color: var(--accent); }
+    .tour-step-media { display: grid; gap: 12px; }
+    .tour-step-media.two { grid-template-columns: 1fr 1fr; }
+    .tour-step-media.three { grid-template-columns: 1fr 1fr 1fr; }
+
+    .tour-fig { margin: 0; background: var(--bg-deep); border: 1px solid var(--border); overflow: hidden; }
+    .tour-fig a { display: block; }
+    .tour-fig img { width: 100%; display: block; object-fit: cover; aspect-ratio: 4 / 3; transition: filter 0.2s; filter: brightness(0.95) contrast(1.05) saturate(1.1); }
+    .tour-fig.tall img { aspect-ratio: 3 / 4; }
+    .tour-fig.wide img { aspect-ratio: 16 / 10; }
+    .tour-fig.sonar img { object-fit: contain; background: #2a2a2a; }
+    .tour-fig img { cursor: zoom-in; }
+    .tour-fig:hover img { filter: brightness(1.08) contrast(1.05) saturate(1.15); }
+    .tour-fig figcaption a { color: var(--accent); }
+    .tour-lb { position: fixed; inset: 0; z-index: 10000; background: rgba(5,12,16,0.95); display: none; align-items: center; justify-content: center; flex-direction: column; padding: 56px 16px 20px; }
+    .tour-lb.open { display: flex; }
+    .tour-lb img { max-width: 100%; max-height: calc(100vh - 130px); object-fit: contain; cursor: zoom-out; box-shadow: 0 10px 40px rgba(0,0,0,0.5); }
+    .tour-lb-cap { font-family: var(--font-serif); font-style: italic; font-size: 16px; color: #d6e2e6; margin-top: 14px; text-align: center; max-width: 900px; }
+    .tour-lb button { position: absolute; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.25); color: #fff; font-size: 26px; line-height: 1; width: 46px; height: 46px; border-radius: 50%; cursor: pointer; }
+    .tour-lb button:hover { background: rgba(255,255,255,0.2); }
+    .tour-lb-close { top: 14px; right: 16px; }
+    .tour-lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+    .tour-lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+    @media (max-width: 640px) { .tour-lb-prev, .tour-lb-next { top: auto; bottom: 16px; transform: none; } .tour-lb img { max-height: calc(100vh - 190px); } }
+    .tour-fig figcaption { font-family: var(--font-serif); font-style: italic; font-size: 14px; line-height: 1.5; color: var(--text-muted); padding: 8px 12px 10px; }
+
+    .tour-comfort { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .tour-comfort-item { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 22px 20px; }
+    .tour-comfort-item div:first-child { font-family: var(--font-display); font-size: 24px; letter-spacing: 1px; color: var(--text-primary); }
+    .tour-comfort-item div:last-child { font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: var(--text-mid); margin-top: 6px; }
+
+    .tour-gallery { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .tour-gallery .tour-fig img { aspect-ratio: 1 / 1; }
+
+    .tour-book {
+      text-align: center; padding: 56px 32px; background: var(--bg-card); border: 1px solid var(--border-mid);
+    }
+    .tour-book h2 { font-family: var(--font-display); font-size: 48px; letter-spacing: 1px; color: var(--text-primary); margin: 0 0 12px; font-weight: normal; }
+    .tour-book p { font-family: var(--font-serif); font-size: 19px; line-height: 1.7; color: var(--text-mid); max-width: 640px; margin: 0 auto 28px; }
+    .tour-book .tour-ctas { justify-content: center; }
+
+    .tour-block { margin-top: 72px; }
+
+    @media (max-width: 900px) {
+      .tour-facts, .tour-comfort { grid-template-columns: 1fr 1fr; }
+      .tour-step { grid-template-columns: 1fr; gap: 24px; }
+      .tour-step:nth-child(even) .tour-step-media { order: 0; }
+      .tour-gallery { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 600px) {
+      .tour-lead { font-size: 19px; }
+      .tour-h2, .tour-book h2 { font-size: 36px; }
+      .tour-step-media.three { grid-template-columns: 1fr 1fr; }
+      .tour-fact-val { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="nav-mount"><!-- STATIC-NAV:START -->
+  <nav class="site-nav" id="site-nav">
+    <a href="/" class="nav-logo">SHIPWRECK <span>CITY</span></a>
+    <button class="nav-hamburger" aria-label="Toggle menu" onclick="this.closest('.site-nav').classList.toggle('nav-open')">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links">
+      <a href="/lu-archive" class="">Archive</a>
+      <a href="/map" class="">Maps</a>
+      <a href="/support" class="">Support</a>
+      <a href="/events" class="">Events</a>
+      <a href="/tours" class="active">Tours</a>
+      <a href="/team" class="">Team</a>
+      <a href="/project" class="">Project</a>
+      <a href="/history" class="">History</a>
+      <a href="/press" class="">Press</a>
+      <a href="/contact" class="">Contact</a>
+    </div>
+  </nav>
+<!-- STATIC-NAV:END --></div>
+
+<div class="page-hero">
+  <div class="hero-bg-photo">
+    <img src="img/main-fieldwork/rov1.webp" alt="" aria-hidden="true" style="filter: grayscale(1) brightness(0.6) sepia(0.6) hue-rotate(185deg) saturate(4);">
+  </div>
+  <div class="page-hero-grid"></div>
+  <div class="page-hero-content">
+    <div class="hero-eyebrow">Eco-Tourism · Lake Union, Seattle</div>
+    <h1 class="page-title">THE LAKE UNION<br>SHIPWRECK TOUR</h1>
+  </div>
+</div>
+
+<section class="section container">
+
+  <p class="tour-lead">
+    Spend a half or full day on Lake Union (Seattle, WA) hunting for shipwrecks with the Shipwreck City team.
+    Watch live video feeds from our underwater robot of Lake Union's famous wrecks, then join the search as
+    we dive on other lakebed sonar anomalies... potentially the first group to do so. This non-invasive eco-tourism opportunity 
+    respects the historical artifacts while helping fund Shipwreck City's historical and archaeological work in the Puget Sound.
+  </p>
+
+  <div class="tour-facts">
+    <div class="tour-fact"><div class="tour-fact-label">Duration</div><div class="tour-fact-val">Half or full day, lunch included</div></div>
+    <div class="tour-fact"><div class="tour-fact-label">On board</div><div class="tour-fact-val">Live ROV video</div></div>
+    <div class="tour-fact"><div class="tour-fact-label">Guide</div><div class="tour-fact-val">Local historian</div></div>
+    <div class="tour-fact"><div class="tour-fact-label">Comfort</div><div class="tour-fact-val">Enclosed cabin with toilet, refreshments</div></div>
+  </div>
+
+  <div class="tour-ctas">
+    <a href="contact?subject=Lake%20Union%20Shipwreck%20Tour" class="download-btn">Ask About Pricing →</a>
+    <a href="#tour-day" class="download-btn">See the Day →</a>
+  </div>
+
+  <div class="tour-only">
+    <strong>Only in Seattle</strong>
+    This is the only tour in Seattle offering this unique historical experience: seeing live footage of real shipwrecks, 
+    including ones that have likely never been seen since their sinking.
+  </div>
+
+  <div class="tour-block" id="tour-day">
+    <h2 class="tour-h2">Your Day on the Water</h2>
+    <p class="tour-sub">From famous wrecks to the unexplored.</p>
+
+    <div class="tour-steps">
+
+      <div class="tour-step">
+        <div>
+          <div class="tour-step-num">01</div>
+          <h3>Meet the Famous Wrecks</h3>
+          <p>
+            The day starts with Lake Union's best-known shipwrecks, including the
+            <a href="lu-archive/lu042">JE Boyden</a>, a 90-foot wooden steam tug built in Seattle in 1888,
+            now resting upright in 40 feet of water, and the <a href="lu-archive/lu012">Kahlenberg</a>, a military vessel built in 1913
+            and later a shrimping boat with connections to Ivar's, plus more along the way. Longer tours may
+            also explore a plane wreck in Lake Washington!
+          </p>
+        </div>
+        <div class="tour-step-media two">
+          <figure class="tour-fig tall">
+            <img src="img/targets/lu042/primetime.webp" alt="ROV view of the JE Boyden shipwreck on the floor of Lake Union" loading="lazy">
+            <figcaption>The JE Boyden, built 1888</figcaption>
+          </figure>
+          <figure class="tour-fig tall">
+            <img src="img/targets/lu012/primetime.webp" alt="ROV view of the Kahlenberg shipwreck on the floor of Lake Union" loading="lazy">
+            <figcaption>The Kahlenberg, built 1913</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="tour-step">
+        <div>
+          <div class="tour-step-num">02</div>
+          <h3>Watch the Dive Live</h3>
+          <p>
+            Our remotely operated vehicle (ROV) carries cameras and lights down to the lakebed.
+            Its video is sent up the tether to a screen on board, exploring every wreck up close.
+          </p>
+        </div>
+        <div class="tour-step-media two">
+          <figure class="tour-fig tall">
+            <img src="img/main-fieldwork/IMG_4400.webp" alt="Laptop on deck showing the ROV's live camera view of a wreck beside its sonar display" loading="lazy">
+            <figcaption>Live camera and sonar, side by side</figcaption>
+          </figure>
+          <figure class="tour-fig tall">
+            <img src="img/about-page/PhilROV.webp" alt="Shipwreck City team member holding the ROV on a dock" loading="lazy">
+            <figcaption>The ROV that does the diving</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="tour-step">
+        <div>
+          <div class="tour-step-num">03</div>
+          <h3>Hear the Lake's Story</h3>
+          <p>
+            A local historian brings the lake to life: how Lake Union grew up, tribal history, the Ballard Locks,
+            the industry that lined its shores, its military and aviation history, and how these
+            wrecks came to rest on the bottom.
+          </p>
+        </div>
+        <div class="tour-step-media">
+          <figure class="tour-fig wide">
+            <img src="img/about-page/IMG_5683.webp" alt="Shipwreck City team smiling on the boat with the Seattle skyline behind" loading="lazy">
+            <figcaption>The Shipwreck City team out on Lake Union</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="tour-step">
+        <div>
+          <div class="tour-step-num">04</div>
+          <h3>Hunt for the Unexplored</h3>
+          <p>
+            Then the real search begins. Using sonar images like these, we dive on targets
+            no one has explored yet, looking for wrecks and the clues that identify them:
+            vessel names, registration numbers, even vehicle license plates.
+          </p>
+          <p>
+            Past finds include a newly documented <a href="lu-archive/lu103">small wooden wreck</a> near MOHAI, the name of <a href="lu-archive/lu076">DARE-LES</a> and its
+            registration number, and a newly documented <a href="lu-archive/lu102">car</a> resting in the Fremont Cut.
+          </p>
+        </div>
+        <div class="tour-step-media three">
+          <figure class="tour-fig sonar">
+            <img src="img/tours/lu042_sidescan.webp" alt="Sidescan sonar image of the JE Boyden shipwreck" loading="lazy">
+            <figcaption>Sonar: <a href="lu-archive/lu042">JE Boyden</a></figcaption>
+          </figure>
+          <figure class="tour-fig sonar">
+            <img src="img/tours/lu099_sidescan.webp" alt="Sidescan sonar image of the Onondaga, a former Coast Guard cutter" loading="lazy">
+            <figcaption>Sonar: <a href="lu-archive/lu099">Onondaga</a></figcaption>
+          </figure>
+          <figure class="tour-fig sonar">
+            <img src="img/tours/lu012_sidescan.webp" alt="Sidescan sonar image of the Kahlenberg shipwreck" loading="lazy">
+            <figcaption>Sonar: <a href="lu-archive/lu012">Kahlenberg</a></figcaption>
+          </figure>
+          <figure class="tour-fig">
+            <img src="img/targets/lu076/primetime.webp" alt="The name DARE-LES painted on a sunken fiberglass hull" loading="lazy">
+            <figcaption>A name on the hull: the <a href="lu-archive/lu076">DARE-LES</a></figcaption>
+          </figure>
+          <figure class="tour-fig">
+            <img src="img/targets/lu102/primetime.webp" alt="Upside-down car on the floor of Lake Union" loading="lazy">
+            <figcaption>A <a href="lu-archive/lu102">car</a> on the lakebed</figcaption>
+          </figure>
+          <figure class="tour-fig">
+            <img src="img/targets/lu008/primetime.webp" alt="Lettering on the hull of the Irene shipwreck" loading="lazy">
+            <figcaption>Lettering on the <a href="lu-archive/lu008">Irene</a></figcaption>
+          </figure>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="tour-block">
+    <h2 class="tour-h2">Comfortable All Day</h2>
+    <p class="tour-sub">A relaxed day out on the water.</p>
+    <div class="tour-comfort">
+      <div class="tour-comfort-item"><div>Enclosed Cabin</div><div>Stay warm and dry in a cozy enclosed cabin while you watch the dives.</div></div>
+      <div class="tour-comfort-item"><div>Refreshments</div><div>Refreshments on board throughout the day.</div></div>
+      <div class="tour-comfort-item"><div>Seattle Coffee</div><div>A stop for coffee, because Seattle.</div></div>
+      <div class="tour-comfort-item"><div>Breaks &amp; Lunch</div><div>Bathroom breaks and a stop for a local lunch.</div></div>
+    </div>
+  </div>
+
+  <div class="tour-block">
+    <h2 class="tour-h2">From Our Fieldwork</h2>
+    <p class="tour-sub">The team, the robot and the lake.</p>
+    <div class="tour-gallery">
+      <figure class="tour-fig"><img src="img/main-fieldwork/rov1.webp" alt="The Shipwreck City ROV on a rock at sunset with the Seattle skyline behind" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/about-page/george2.webp" alt="Team member lowering the ROV into the water from a boat" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/main-fieldwork/jamesflag.webp" alt="Shipwreck City team on a boat with the ROV and a dive flag on Lake Union" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/main-fieldwork/wreck__.webp" alt="Sidescan sonar image with three wrecks circled" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/main-fieldwork/IMG_4395.webp" alt="The ROV with its lights on, on a dock at night" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/main-fieldwork/anna.webp" alt="Shipwreck City team passing through the Ballard Locks on a boat" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/main-fieldwork/IMG_3666.webp" alt="The ROV on a dock with its lights on, ready to deploy" loading="lazy"></figure>
+      <figure class="tour-fig"><img src="img/about-page/IMG_4401.webp" alt="Team member guiding the ROV away from a dock into the lake" loading="lazy"></figure>
+    </div>
+  </div>
+
+  <div class="tour-block tour-book" id="tour-pricing">
+    <h2>Pricing &amp; Booking</h2>
+    <p>
+      Pricing depends on the size of your group and a half vs full day.
+      Send us a message about your party and interests, and we'll put together a tour for your group.
+    </p>
+    <div class="tour-ctas">
+      <a href="contact?subject=Lake%20Union%20Shipwreck%20Tour" class="download-btn">Contact the Team →</a>
+      <a href="mailto:phil@shipwreckcity.org?subject=Lake%20Union%20Shipwreck%20Tour" class="download-btn">Email Us →</a>
+    </div>
+  </div>
+
+</section>
+
+<div id="footer-mount"><!-- STATIC-FOOTER:START -->
+  <a href="https://buymeacoffee.com/shipwreckcity" target="_blank" rel="noopener" style="background:#0a1f2e;border-top:1px solid #1a4a6a;border-bottom:1px solid #1a4a6a;padding:14px 32px;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;transition:filter 0.2s;" onmouseover="this.style.filter='brightness(1.4)'" onmouseout="this.style.filter=''">
+    <span class="footer-support-text" style="font-family:var(--font-serif);font-size:16px;color:#7fc4d8;line-height:1.5;text-align:center;">— Support The Shipwreck City Project —</span>
+  </a>
+  <footer class="site-footer">
+    <div class="footer-logo">SHIPWRECK <span>CITY</span></div>
+    <div class="footer-copy">© 2026 Shipwreck City · Seattle, WA, USA</div>
+    <div class="footer-links">
+      <a href="/lu-archive">Archive</a>
+      <a href="/map">Maps</a>
+      <a href="/support">Support</a>
+      <a href="/events">Events</a>
+      <a href="/tours">Tours</a>
+      <a href="/team">Team</a>
+      <a href="/project">Project</a>
+      <a href="/history">History</a>
+      <a href="/press">Press</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </footer>
+<!-- STATIC-FOOTER:END --></div>
+
+<script src="js/wrecks-data.js"></script>
+<script src="js/site.js"></script>
+<script>
+  document.getElementById('nav-mount').innerHTML    = buildNav('tours');
+  document.getElementById('footer-mount').innerHTML = buildFooter();
+</script>
+<div class="tour-lb" id="tour-lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
+  <button class="tour-lb-close" type="button" aria-label="Close">&times;</button>
+  <button class="tour-lb-prev" type="button" aria-label="Previous photo">&#8249;</button>
+  <img alt="">
+  <div class="tour-lb-cap"></div>
+  <button class="tour-lb-next" type="button" aria-label="Next photo">&#8250;</button>
+</div>
+<script>
+  // Click any tour photo to view it fullscreen. Arrows/swipe move between photos; Esc or a click outside closes.
+  (function () {
+    const imgs = Array.from(document.querySelectorAll('.tour-fig img'));
+    const lb = document.getElementById('tour-lb'), big = lb.querySelector('img'), cap = lb.querySelector('.tour-lb-cap');
+    let i = 0, lastFocus = null;
+    function show(n) {
+      i = (n + imgs.length) % imgs.length;
+      const src = imgs[i], fc = src.closest('figure').querySelector('figcaption');
+      big.src = src.currentSrc || src.src; big.alt = src.alt;
+      cap.textContent = fc ? fc.textContent : src.alt;
+    }
+    function open(n) { lastFocus = document.activeElement; show(n); lb.classList.add('open'); document.body.style.overflow = 'hidden'; lb.querySelector('.tour-lb-close').focus(); }
+    function close() { lb.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
+    imgs.forEach((img, n) => {
+      img.tabIndex = 0; img.setAttribute('role', 'button');
+      img.addEventListener('click', () => open(n));
+      img.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(n); } });
+    });
+    lb.querySelector('.tour-lb-close').addEventListener('click', close);
+    lb.querySelector('.tour-lb-prev').addEventListener('click', e => { e.stopPropagation(); show(i - 1); });
+    lb.querySelector('.tour-lb-next').addEventListener('click', e => { e.stopPropagation(); show(i + 1); });
+    lb.addEventListener('click', e => { if (e.target === lb || e.target === big || e.target === cap) close(); });
+    document.addEventListener('keydown', e => {
+      if (!lb.classList.contains('open')) return;
+      if (e.key === 'Escape') close();
+      else if (e.key === 'ArrowLeft') show(i - 1);
+      else if (e.key === 'ArrowRight') show(i + 1);
+    });
+    let x0 = null;
+    lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    lb.addEventListener('touchend', e => {
+      if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+    });
+  })();
+</script>
+</body>
+</html>

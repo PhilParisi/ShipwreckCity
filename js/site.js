@@ -14,6 +14,7 @@ const NAV_LINKS = [
   { slug: 'map',        label: 'Maps'    },
   { slug: 'support',    label: 'Support' },
   { slug: 'events',     label: 'Events'  },
+  { slug: 'tours',      label: 'Tours'   },
   { slug: 'team',       label: 'Team'    },
   { slug: 'project',    label: 'Project' },
   { slug: 'history',    label: 'History' },
@@ -248,8 +249,9 @@ function addTileToggle(L, map, tiles, defaultLayer = 'Dark') {
       text-transform: uppercase; padding: 14px 28px; z-index: 9999;
       opacity: 0; pointer-events: none;
       transition: opacity 0.3s ease, transform 0.3s ease;
-      white-space: nowrap;
+      white-space: nowrap; max-width: calc(100vw - 32px);
     }
+    @media (max-width: 600px) { #credit-toast { white-space: normal; text-align: center; width: max-content; } }
     #credit-toast.show {
       opacity: 1; transform: translateX(-50%) translateY(0);
     }

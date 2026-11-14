@@ -3,7 +3,8 @@
 One private Google Sheet, with one Google Apps Script attached, serves two pages:
 
 - **Dive sign-up** (`dive-signup.html`): dive slots and who's signed up
-- **Hub** (`hub.html`): the team's editable Tasks
+- **Hub** (`hub.html`): the team's editable Tasks, Bulletin Board and Future
+  Dive Site Ideas
 
 The pages store nothing themselves. Everything lives in the Sheet, and the
 script (`Code.gs`) answers the pages.
@@ -79,7 +80,7 @@ You can also edit the `Tasks` tab directly:
 | Column | What goes in it |
 |---|---|
 | ID | Leave blank for new rows; it fills in. Don't change it afterward. |
-| Person | Full name as on the hub, e.g. `Evan Weber` |
+| Person | Full name as on the hub, e.g. `Evan Weber`. A shared task lists everyone, separated by commas, e.g. `Phil, Brenna` (first names are fine); it shows on each of their cards |
 | List | `Priority` or `Simmering` |
 | Task | The text |
 | Status | `not started`, `in progress` or `done` (blank counts as not started) |
@@ -89,6 +90,21 @@ You can also edit the `Tasks` tab directly:
 | Updated At / By | Filled in by the hub |
 
 To undo a mistake, use File → Version history in the Sheet.
+
+## Hub boards
+
+Two free-form boards on the hub, each with its own tab, created the first time
+the hub asks for it (no need to rerun `setup`):
+
+- **Bulletin Board** → `Ideas` tab: general ideas, with optional details.
+- **Future Dive Site Ideas** → `Dive Site Ideas` tab: a site idea, who
+  submitted it, and a feasibility rating. In the Feasibility column, `easy`
+  is green, `some work` is yellow, `challenging` is red, and blank means not
+  rated yet.
+
+Anyone on the hub can add, edit or delete entries; there's no one assigned and
+no due date. Each row records who added it and when, and changes are logged in
+`Changes` too.
 
 ## Changing things later
 

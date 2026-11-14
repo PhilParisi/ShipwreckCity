@@ -24,6 +24,8 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; background: #0a0e14; }
+/* Safety net: nothing may push the page wider than the screen (no sideways scrolling on phones). */
+html, body { overflow-x: clip; max-width: 100%; }
 
 body {
   font-family: var(--font-body);
@@ -897,7 +899,7 @@ a.section-label-link:hover { color: var(--text-primary); }
 
 .wreck-body {
   display: grid;
-  grid-template-columns: 1fr 416px;
+  grid-template-columns: minmax(0, 1fr) 416px;
   gap: 0;
   border-bottom: 1px solid var(--border);
 }
@@ -907,7 +909,7 @@ a.section-label-link:hover { color: var(--text-primary); }
   border-right: 1px solid var(--border);
 }
 
-.wreck-aside { padding: 48px 28px; background: var(--bg-deep); }
+.wreck-aside { min-width: 0; padding: 48px 28px; background: var(--bg-deep); }
 
 .prose-section { margin-bottom: 40px; }
 .prose-section h3 {
@@ -1381,7 +1383,7 @@ a.section-label-link:hover { color: var(--text-primary); }
   letter-spacing: 1px;
   text-align: center;
 }
-.footer-links { display: flex; gap: 20px; }
+.footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 20px; max-width: 100%; }
 .footer-links a {
   font-size: 15px;
   letter-spacing: 2px;
@@ -1455,7 +1457,7 @@ a.section-label-link:hover { color: var(--text-primary); }
   .wrecks-grid { grid-template-columns: 1fr 1fr; }
   .wrecks-scroll-track .wreck-card { flex: 0 0 336px; }
   .stats-bar { grid-template-columns: 1fr 1fr; min-height: 340px; }
-  .wreck-body { grid-template-columns: 1fr; }
+  .wreck-body { grid-template-columns: minmax(0, 1fr); }
   .wreck-aside { border-top: 1px solid var(--border); }
   .wreck-title { font-size: 60px; }
   .wreck-hero-right { display: none; }
@@ -1524,3 +1526,7 @@ a.section-label-link:hover { color: var(--text-primary); }
   .about-body p, .support-body p { font-size: 15px !important; }
   .about-body h2, .support-body h2 { font-size: 25px !important; }
 }
+
+/* Long reference URLs on wreck pages wrap instead of widening the page on phones. */
+.wreck-body { overflow-wrap: break-word; }
+.wreck-body a { overflow-wrap: anywhere; }

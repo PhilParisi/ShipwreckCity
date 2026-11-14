@@ -382,7 +382,7 @@ console.log(`  Wrote ${WRECKS.length} redirects in wrecks/ and archive.html (old
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const STATIC_PAGES = ['', 'map', 'lu-archive', 'events', 'support', 'project', 'team', 'history', 'press', 'contact'];
+const STATIC_PAGES = ['', 'map', 'lu-archive', 'events', 'tours', 'support', 'project', 'team', 'history', 'press', 'contact'];
 
 const sitemapEntries = [
   ...STATIC_PAGES.map(slug => ({ url: `${SITE_URL}/${slug}`, file: `${slug || 'index'}.html` })),

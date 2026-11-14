@@ -110,6 +110,7 @@
       <a href="/map" class="">Maps</a>
       <a href="/support" class="">Support</a>
       <a href="/events" class="">Events</a>
+      <a href="/tours" class="">Tours</a>
       <a href="/team" class="">Team</a>
       <a href="/project" class="">Project</a>
       <a href="/history" class="">History</a>
@@ -149,6 +150,7 @@
           <option value="Research or historical records">Research or historical records</option>
           <option value="Shipwreck or debris tips">Shipwreck or debris tips</option>
           <option value="Lecture / Presentation Request">Lecture / Presentation Request</option>
+          <option value="Lake Union Shipwreck Tour">Lake Union Shipwreck Tour</option>
           <option value="Media and press">Media and press</option>
           <option value="Other">Other</option>
         </select>
@@ -209,6 +211,7 @@
       <a href="/map">Maps</a>
       <a href="/support">Support</a>
       <a href="/events">Events</a>
+      <a href="/tours">Tours</a>
       <a href="/team">Team</a>
       <a href="/project">Project</a>
       <a href="/history">History</a>
@@ -223,6 +226,11 @@
 <script>
   document.getElementById('nav-mount').innerHTML    = buildNav('contact');
   document.getElementById('footer-mount').innerHTML = buildFooter();
+
+  // Links like contact?subject=Lake%20Union%20Shipwreck%20Tour pre-select the subject.
+  const wantedSubject = new URLSearchParams(location.search).get('subject');
+  const subjectSelect = document.getElementById('cf-subject');
+  if (wantedSubject && [...subjectSelect.options].some(o => o.value === wantedSubject)) subjectSelect.value = wantedSubject;
 
   document.getElementById('contact-form').addEventListener('submit', async function(e) {
     e.preventDefault();

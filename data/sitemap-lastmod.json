@@ -12,8 +12,12 @@
     "hash": "59601e520854add0f94f1f8f8a4f9e8bd8b4cbf1"
   },
   "https://shipwreckcity.org/events": {
-    "lastmod": "2026-11-12",
-    "hash": "66c87669d48ea6ff0db068f9acc44915184118e8"
+    "lastmod": "2026-11-14",
+    "hash": "4e6b961c8c8220cdc0f4e2e70561b79a88f15809"
+  },
+  "https://shipwreckcity.org/tours": {
+    "lastmod": "2026-11-14",
+    "hash": "237a6c6da36adbc36b196c3f1bd05827dea88568"
   },
   "https://shipwreckcity.org/support": {
     "lastmod": "2026-11-03",
@@ -36,8 +40,8 @@
     "hash": "cf395847e0770aa522ef361b67a7aca4d527439b"
   },
   "https://shipwreckcity.org/contact": {
-    "lastmod": "2026-11-03",
-    "hash": "afd86c5c09c34a91a536160468ede5789e0e478f"
+    "lastmod": "2026-11-14",
+    "hash": "5cd5202bca17521945b7f75b7bfb28500402b1b7"
   },
   "https://shipwreckcity.org/lu-archive/lu001": {
     "lastmod": "2026-11-03",

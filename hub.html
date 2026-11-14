@@ -128,7 +128,14 @@
 
     /* ── Team tasks ── one full-width card per person, sized up to read at a glance */
     .team-grid { display: grid; grid-template-columns: 1fr; gap: 28px; }
-    .member { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 30px 34px; }
+    .member { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 0; }
+    .member > summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 34px; }
+    .member > summary::-webkit-details-marker { display: none; }
+    .member > summary:hover .member-name, .member > summary:focus-visible .member-name { color: var(--accent); }
+    .member-arrow { flex: none; width: 16px; height: 16px; border-right: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(45deg); margin: -8px 6px 0 0; transition: transform 0.2s; }
+    .member[open] .member-arrow { transform: rotate(-135deg); margin-top: 8px; }
+    .member-body { padding: 0 34px 30px; }
+    .member[open] > summary { padding-bottom: 6px; }
     .member-head { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
     .member-name { font-family: var(--font-display); font-size: 42px; letter-spacing: 1px; color: var(--text-primary); line-height: 1.1; }
     .member-role { font-family: var(--font-body); font-size: 19px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-top: 6px; }
@@ -173,6 +180,10 @@
     .task-status.done        { color: #4fbf6a; border-color: #4fbf6a; }
     .task-due { font-family: var(--font-body); font-size: 18px; letter-spacing: 1px; color: var(--text-muted); margin-top: 6px; }
     .task-due.overdue { color: #e8956a; }
+    .task-shared { font-family: var(--font-body); font-size: 16px; letter-spacing: 1px; color: var(--text-muted); margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .task-shared span { border: 1px solid var(--border-mid); color: var(--accent); padding: 2px 10px; }
+    .tf-people { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 22px; }
+    .tf-people legend { width: 100%; margin-bottom: 6px; }
     .task-notes { margin: 8px 0 0; padding-left: 26px; font-family: var(--font-serif); font-size: 20px; line-height: 1.6; color: var(--text-mid); }
     /* Done: the item darkens and recedes */
     .task.is-done { background: rgba(0, 0, 0, 0.4); }
@@ -212,12 +223,52 @@
     .tf-msg:empty { display: none; }
     @media (max-width: 900px) { .member-lists { grid-template-columns: 1fr; } }
     @media (max-width: 600px) {
-      .member { padding: 22px 20px; }
+      .member > summary { padding: 18px 20px; }
+      .member-body { padding: 0 20px 22px; }
       .member-name { font-size: 34px; }
       .tl-mini li { grid-template-columns: 1fr; gap: 2px; }
       .tf-row { grid-template-columns: 1fr; }
       .task-top { flex-direction: column; gap: 10px; }
     }
+
+    /* ── Bulletin board ── tiles sized like the tasks */
+    .board-intro { font-family: var(--font-serif); font-style: italic; font-size: 21px; color: var(--text-mid); margin: -8px 0 22px; }
+    .board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+    .idea {
+      background: var(--bg-card); border: 1px solid var(--border-mid); border-top: 3px solid #e8c547;
+      padding: 22px 24px; text-align: left;
+    }
+    .idea-text { font-family: var(--font-serif); font-size: 22px; line-height: 1.5; color: var(--text-primary); }
+    .idea-details { font-family: var(--font-serif); font-size: 20px; line-height: 1.6; color: var(--text-mid); margin-top: 8px; }
+    .idea-meta { font-family: var(--font-body); font-size: 16px; letter-spacing: 1px; color: var(--text-muted); margin-top: 12px; }
+    .idea a { color: var(--accent); }
+    .idea.is-editing { border-top-color: var(--accent); }
+    .idea .task-form { padding: 0; }
+    .idea-add {
+      cursor: pointer; border-style: dashed; border-top: 1px dashed var(--border-mid); background: transparent;
+      font-family: var(--font-body); font-size: 18px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent);
+      min-height: 120px; text-align: center;
+    }
+    .idea-add:hover { background: var(--bg-hover); border-color: var(--accent); }
+    .feas-key { display: flex; gap: 10px; flex-wrap: wrap; margin: -6px 0 22px; }
+    .feas-chip {
+      display: inline-block; font-family: var(--font-body); font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+      padding: 4px 12px; border: 1px solid var(--border-mid); color: var(--text-muted); margin-bottom: 12px;
+    }
+    .feas-key .feas-chip { margin-bottom: 0; }
+    .feas-chip.green  { color: #4fbf6a; border-color: #4fbf6a; background: rgba(79, 191, 106, 0.1); }
+    .feas-chip.yellow { color: #e8c547; border-color: #e8c547; background: rgba(232, 197, 71, 0.1); }
+    .feas-chip.red    { color: #e8705a; border-color: #e8705a; background: rgba(232, 112, 90, 0.1); }
+    #hub-sites .idea:not(.idea-add)              { border-top-color: var(--border-mid); }
+    #hub-sites .idea.feas-green                  { border-top-color: #4fbf6a; }
+    #hub-sites .idea.feas-yellow                 { border-top-color: #e8c547; }
+    #hub-sites .idea.feas-red                    { border-top-color: #e8705a; }
+    .tf-row-2 { grid-template-columns: 1fr 1fr; }
+    .task-form input[type="text"] {
+      font-family: var(--font-serif); font-size: 21px; color: var(--text-primary); background: var(--bg-deep);
+      border: 1px solid var(--border-mid); padding: 10px 12px; width: 100%; box-sizing: border-box; letter-spacing: 0; text-transform: none;
+    }
+    @media (max-width: 600px) { .board-grid, .tf-row-2 { grid-template-columns: 1fr; } }
 
     /* ── Principles and guidelines ── */
     .points { list-style: none; margin: 0; padding: 0; counter-reset: point; }
@@ -261,6 +312,7 @@
       <a href="/map" class="">Maps</a>
       <a href="/support" class="">Support</a>
       <a href="/events" class="">Events</a>
+      <a href="/tours" class="">Tours</a>
       <a href="/team" class="">Team</a>
       <a href="/project" class="">Project</a>
       <a href="/history" class="">History</a>
@@ -332,6 +384,25 @@
     </div>
 
     <div class="hub-section">
+      <h2>Bulletin Board</h2>
+      <p class="board-intro">General ideas for the project, big or small. Anyone can add one.</p>
+      <div class="hub-tasks-msg" id="hub-board-msg" role="status"></div>
+      <div class="board-grid" id="hub-board"></div>
+    </div>
+
+    <div class="hub-section">
+      <h2>Future Dive Site Ideas</h2>
+      <p class="board-intro">Wrecks or spots worth diving someday. Rate how hard each would be to pull off.</p>
+      <div class="feas-key">
+        <span class="feas-chip green">Green · easy</span>
+        <span class="feas-chip yellow">Yellow · a little bit of work</span>
+        <span class="feas-chip red">Red · challenging</span>
+      </div>
+      <div class="hub-tasks-msg" id="hub-sites-msg" role="status"></div>
+      <div class="board-grid" id="hub-sites"></div>
+    </div>
+
+    <div class="hub-section">
       <h2>Shipwreck City Guiding Principles</h2>
       <div id="hub-principles"></div>
     </div>
@@ -356,6 +427,7 @@
       <a href="/map">Maps</a>
       <a href="/support">Support</a>
       <a href="/events">Events</a>
+      <a href="/tours">Tours</a>
       <a href="/team">Team</a>
       <a href="/project">Project</a>
       <a href="/history">History</a>
@@ -367,7 +439,7 @@
 
 <!-- Written by tools/team-hub/build-team-hub.js. Don't edit by hand. -->
 <!-- TEAM-HUB-PAYLOAD:START -->
-<script id="team-hub-payload" type="application/json">{"v":1,"iter":600000,"salt":"RRcfxBPDbAz66sxlMqRh8Q==","iv":"EIdv7Sxg+7uypmqA","data":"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"}</script>
+<script id="team-hub-payload" type="application/json">{"v":1,"iter":600000,"salt":"RRcfxBPDbAz66sxlMqRh8Q==","iv":"d+ug/y6AR5cLI1P+","data":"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"}</script>
 <!-- TEAM-HUB-PAYLOAD:END -->
 
 <script src="js/site.js"></script>
@@ -461,6 +533,14 @@
   }
   const firstName = name => { const w = String(name).split(/\s+/); return w[0] === 'Captain' && w[1] ? w[1] : w[0]; };
 
+  // A task can belong to several people: its Person cell then lists them,
+  // e.g. "Phil, Brenna". It's still one task (one row), so a change made from
+  // anyone's card shows on everyone's.
+  const splitPeople = person => String(person || '').split(/\s*(?:,|&|\/|\band\b)\s*/i).filter(Boolean);
+  const peopleOf    = t => matchMembers((CONTENT && CONTENT.team) || [], splitPeople(t.person));
+  // One person: their full name (as before). Several: first names, to stay short.
+  const personField = names => names.length === 1 ? names[0] : names.map(firstName).join(', ');
+
   // ── Timeline ──────────────────────────────────────────────────────────
   // Three sources: team milestones from the private content, public events
   // from the Events page (always current), and tasks marked timeline: true.
@@ -489,7 +569,7 @@
     const tasks = [];
     TASKS.forEach(t => {
       const d = t.timeline && parseDay(t.due);
-      if (d) tasks.push({ start: d, end: d, label: fmtDay(d), q: quarterOf(d), title: t.task, kind: 'task', who: matchMembers(team, t.person), done: statusOf(t) === 'done' });
+      if (d) tasks.push({ start: d, end: d, label: fmtDay(d), q: quarterOf(d), title: t.task, kind: 'task', who: peopleOf(t), done: statusOf(t) === 'done' });
     });
 
     return own.concat(events, tasks);
@@ -557,7 +637,13 @@
   let CONTENT  = null;
   let TASKS    = [];
   let EDITABLE = false;
-  let editing  = null;   // { id } for an existing task, or { person, list } for a new one
+  let editing  = null;   // { id, person } for an existing task (person = the card it's open in), or { person, list } for a new one
+
+  // Each member's card is a drop-down, closed by default. Which ones are open
+  // is remembered on this device so re-drawing the list doesn't close them.
+  const OPEN_STORE = 'sc-hub-open';
+  const OPEN_MEMBERS = new Set((() => { try { return JSON.parse(localStorage.getItem(OPEN_STORE) || '[]'); } catch { return []; } })());
+  const saveOpen = () => { try { localStorage.setItem(OPEN_STORE, JSON.stringify([...OPEN_MEMBERS])); } catch {} };
 
   const EDITOR_STORE = 'sc-hub-editor';
   const readEditor  = () => { try { return localStorage.getItem(EDITOR_STORE) || ''; } catch { return ''; } };
@@ -584,7 +670,7 @@
   }
 
   const statusOf = t => statusClass(t.status);
-  const editButton = t => EDITABLE && t.id ? `<button type="button" class="task-edit" data-edit="${esc(t.id)}">Edit</button>` : '';
+  const editButton = (t, person) => EDITABLE && t.id ? `<button type="button" class="task-edit" data-edit="${esc(t.id)}" data-edit-person="${esc(person)}">Edit</button>` : '';
 
   // Editable: a status picker that saves as soon as it's changed. Read-only: a label.
   function statusControl(t) {
@@ -595,7 +681,13 @@
     </select>`;
   }
 
-  function renderTask(t) {
+  // On a shared task, each card names the other people it's shared with.
+  function sharedWith(t, person) {
+    const others = peopleOf(t).filter(n => n !== person);
+    return others.length ? `<div class="task-shared">Shared with ${others.map(n => `<span>${esc(firstName(n))}</span>`).join('')}</div>` : '';
+  }
+
+  function renderTask(t, person) {
     const status  = statusOf(t);
     const due     = parseDay(t.due);
     const overdue = status !== 'done' && due && due < today;
@@ -607,16 +699,23 @@
           ${statusControl(t)}
         </div>
         ${due ? `<div class="task-due${overdue ? ' overdue' : ''}">Due ${esc(fmtDay(due))}${due.getFullYear() !== today.getFullYear() ? ', ' + due.getFullYear() : ''}${overdue ? ' · overdue' : ''}${t.timeline ? ' · on the timeline' : ''}</div>` : ''}
+        ${sharedWith(t, person)}
         ${notes.length ? `<ul class="task-notes">${notes.map(n => `<li>${linkify(n)}</li>`).join('')}</ul>` : ''}
-        ${editButton(t)}
+        ${editButton(t, person)}
       </li>`;
   }
 
-  function renderForm(t) {
+  function renderForm(t, person) {
     const opt = (value, label, current) => `<option value="${esc(value)}"${value === current ? ' selected' : ''}>${esc(label)}</option>`;
+    const on  = t.id ? peopleOf(t) : [person];
+    if (!on.length) on.push(person);
     return `
-      <form class="task-form" data-id="${esc(t.id || '')}" data-person="${esc(t.person)}">
+      <form class="task-form" data-id="${esc(t.id || '')}" data-person="${esc(person)}">
         <label class="tf-label">Task<textarea name="task" rows="2" maxlength="500" required>${esc(t.task || '')}</textarea></label>
+        <fieldset class="tf-people">
+          <legend class="tf-label">People <span>tick everyone on this task; it shows on each of their cards</span></legend>
+          ${((CONTENT && CONTENT.team) || []).map(m => `<label class="tf-check"><input type="checkbox" name="people" value="${esc(m.name)}"${on.includes(m.name) ? ' checked' : ''}> ${esc(firstName(m.name))}</label>`).join('')}
+        </fieldset>
         <div class="tf-row">
           <label class="tf-label">List<select name="list">${['Priority', 'Simmering'].map(l => opt(l, l, t.list)).join('')}</select></label>
           <label class="tf-label">Status<select name="status">${STATUSES.map(s => opt(s, STATUS_LABEL[s], normStatus(t.status))).join('')}</select></label>
@@ -638,8 +737,8 @@
   // started, then done. The task being edited is swapped for its form.
   const STATUS_ORDER = { 'in-progress': 0, 'not-started': 1, 'done': 2 };
   function renderGroup(label, person, kind) {
-    const isOpen = t => editing && editing.id && t.id === editing.id;
-    const tasks  = TASKS.filter(t => t.person === person && t.list === label)
+    const isOpen = t => editing && editing.id && t.id === editing.id && editing.person === person;
+    const tasks  = TASKS.filter(t => peopleOf(t).includes(person) && t.list === label)
       .sort((a, b) => (parseDay(a.due) ? 0 : 1) - (parseDay(b.due) ? 0 : 1)
         || (parseDay(a.due) || 0) - (parseDay(b.due) || 0)
         || STATUS_ORDER[statusOf(a)] - STATUS_ORDER[statusOf(b)]);
@@ -647,9 +746,9 @@
     return `
       <div class="group group-${kind}">
         <div class="group-label">${label}</div>
-        ${tasks.length ? `<ul class="task-list">${tasks.map(t => isOpen(t) ? `<li class="task">${renderForm(t)}</li>` : renderTask(t)).join('')}</ul>` : ''}
+        ${tasks.length ? `<ul class="task-list">${tasks.map(t => isOpen(t) ? `<li class="task">${renderForm(t, person)}</li>` : renderTask(t, person)).join('')}</ul>` : ''}
         ${!tasks.length && !adding ? '<p class="group-empty">Nothing here yet.</p>' : ''}
-        ${adding ? renderForm({ person, list: label, status: 'not started' }) : ''}
+        ${adding ? renderForm({ list: label, status: 'not started' }, person) : ''}
         ${EDITABLE && !adding ? `<button type="button" class="task-add" data-add-person="${esc(person)}" data-add-list="${label}">+ Add</button>` : ''}
       </div>`;
   }
@@ -679,11 +778,13 @@
     return team.map(m => {
       // Someone away (with a note) and nothing on their lists: just the note,
       // unless the lists are editable, so tasks can still be added for them.
-      const quiet = m.note && !EDITABLE && !TASKS.some(t => t.person === m.name);
+      const quiet = m.note && !EDITABLE && !TASKS.some(t => peopleOf(t).includes(m.name));
+      const open = OPEN_MEMBERS.has(m.name) || (editing && editing.person === m.name);
       return `
-        <div class="member">
+        <details class="member" data-member="${esc(m.name)}"${open ? ' open' : ''}>
+          <summary><span class="member-name">${esc(m.name)}</span><span class="member-arrow" aria-hidden="true"></span></summary>
+          <div class="member-body">
           <div class="member-head">
-            <div class="member-name">${esc(m.name)}</div>
             ${m.role ? `<div class="member-role">${esc(m.role)}</div>` : ''}
             ${m.summary ? `<div class="member-summary">${linkify(m.summary)}</div>` : ''}
           </div>
@@ -694,7 +795,8 @@
               ${renderGroup('Priority', m.name, 'priority')}
               ${renderGroup('Simmering', m.name, 'simmering')}
             </div>`}
-        </div>`;
+          </div>
+        </details>`;
     }).join('');
   }
 
@@ -761,6 +863,7 @@
     const res = await api({ action: 'tasks' });
     if (!res.ok) {
       tasksMsg.textContent = apiError(res.error) + ' Showing the last saved copy, read-only.';
+      BOARDS.forEach(b => b.fail(apiError(res.error)));
       return;
     }
     TASKS = res.tasks.map(t => ({ ...t, status: normStatus(t.status) }));
@@ -768,7 +871,129 @@
     tasksMsg.textContent = '';
     renderEditorBar(CONTENT);
     renderTasksAndTimeline();
+    loadIdeas();
   }
+
+  // ── Boards: Bulletin Board and Future Dive Site Ideas ─────────────────
+  // Free-form entries stored in their own tabs of the same Google Sheet. No
+  // one is assigned and there are no dates; newest first. The dive site board
+  // also has a submitter name and a feasibility rating.
+  const FEASIBILITY = {
+    'easy':        { label: 'Green · easy',                 cls: 'green'  },
+    'some work':   { label: 'Yellow · a little bit of work', cls: 'yellow' },
+    'challenging': { label: 'Red · challenging',             cls: 'red'    },
+  };
+  const fmtStamp = s => { const d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+
+  function makeBoard({ board, el, msgEl, noun, addLabel, textLabel, rated }) {
+    let items = null;      // null until loaded
+    let editing = null;    // an entry's id, or 'new'
+
+    function form(d) {
+      const opt = (v, label) => `<option value="${v}"${v === (d.feasibility || '') ? ' selected' : ''}>${label}</option>`;
+      return `
+        <form class="task-form idea-form" data-id="${esc(d.id || '')}">
+          <label class="tf-label">${textLabel}<textarea name="idea" rows="3" maxlength="5000" required>${esc(d.idea || '')}</textarea></label>
+          ${rated ? `
+            <div class="tf-row tf-row-2">
+              <label class="tf-label">Submitted by<input type="text" name="addedBy" maxlength="80" value="${esc(d.addedBy || readEditor())}" placeholder="Your name"></label>
+              <label class="tf-label">Feasibility<select name="feasibility">
+                ${opt('', 'Not rated yet')}${Object.entries(FEASIBILITY).map(([v, f]) => opt(v, f.label)).join('')}
+              </select></label>
+            </div>` : `
+            <label class="tf-label">Details <span>optional</span><textarea name="details" rows="3">${esc(d.details || '')}</textarea></label>`}
+          <div class="tf-actions">
+            <button type="submit" class="hub-btn tf-btn">Save</button>
+            <button type="button" class="hub-btn tf-btn" data-cancel>Cancel</button>
+            ${d.id ? '<button type="button" class="hub-btn tf-btn tf-delete" data-delete>Delete</button>' : ''}
+          </div>
+          <div class="tf-msg" role="alert"></div>
+        </form>`;
+    }
+
+    function tile(d) {
+      const f = FEASIBILITY[d.feasibility];
+      return `
+        <div class="idea${f ? ' feas-' + f.cls : ''}">
+          ${rated ? `<div class="feas-chip${f ? ' ' + f.cls : ''}">${f ? f.label : 'Not rated yet'}</div>` : ''}
+          <div class="idea-text">${linkify(d.idea).replace(/\n/g, '<br>')}</div>
+          ${d.details ? `<div class="idea-details">${linkify(d.details).replace(/\n/g, '<br>')}</div>` : ''}
+          <div class="idea-meta">${[d.addedBy, fmtStamp(d.addedAt)].filter(Boolean).map(esc).join(' · ')}</div>
+          <button type="button" class="task-edit" data-edit="${esc(d.id)}">Edit</button>
+        </div>`;
+    }
+
+    function render() {
+      if (!items) return;
+      const sorted = items.slice().sort((a, b) => String(b.addedAt).localeCompare(String(a.addedAt)));
+      el.innerHTML = (editing === 'new' ? `<div class="idea is-editing">${form({})}</div>` : `<button type="button" class="idea idea-add" data-add>${addLabel}</button>`)
+        + sorted.map(d => d.id === editing ? `<div class="idea is-editing">${form(d)}</div>` : tile(d)).join('');
+    }
+
+    function apply(res, formEl) {
+      if (res.ideas) items = res.ideas;
+      if (res.ok || res.error === 'not_found') {
+        editing = null;
+        render();
+        msgEl.textContent = res.ok ? '' : `That ${noun} was already deleted. The board is up to date.`;
+      } else {
+        const m = formEl && formEl.querySelector('.tf-msg');
+        (m || msgEl).textContent = apiError(res.error);
+      }
+    }
+
+    el.addEventListener('click', async e => {
+      if (e.target.closest('[data-add]'))    { editing = 'new'; render(); el.querySelector('textarea').focus(); return; }
+      const edit = e.target.closest('[data-edit]');
+      if (edit)                              { editing = edit.dataset.edit; render(); return; }
+      if (e.target.closest('[data-cancel]')) { editing = null; render(); return; }
+      if (e.target.closest('[data-delete]')) {
+        const formEl = e.target.closest('form');
+        if (!confirm(`Delete this ${noun} for everyone?`)) return;
+        e.target.disabled = true;
+        apply(await api({ action: 'deleteIdea', board, editor: editorName(), id: formEl.dataset.id }), formEl);
+      }
+    });
+
+    el.addEventListener('submit', async e => {
+      e.preventDefault();
+      const formEl = e.target, f = formEl.elements;
+      const btn = formEl.querySelector('[type="submit"]');
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+      const idea = { id: formEl.dataset.id || '', idea: f.idea.value.trim() };
+      if (f.details)     idea.details = f.details.value.trim();
+      if (f.feasibility) idea.feasibility = f.feasibility.value;
+      if (f.addedBy)     idea.addedBy = f.addedBy.value.trim();
+      apply(await api({ action: 'saveIdea', board, editor: editorName(), idea }), formEl);
+      if (document.body.contains(btn)) { btn.disabled = false; btn.textContent = 'Save'; }
+    });
+
+    return {
+      async load() {
+        const res = await api({ action: 'ideas', board });
+        if (!res.ok) {
+          // An older Google script doesn't know about boards and answers as if the key were wrong.
+          msgEl.textContent = res.error === 'wrong_password' || res.error === 'bad_request'
+            ? 'This turns on once the latest Google script is deployed.'
+            : apiError(res.error);
+          return;
+        }
+        items = res.ideas;
+        msgEl.textContent = '';
+        render();
+      },
+      fail(text) { msgEl.textContent = text; },
+    };
+  }
+
+  const BOARDS = [
+    makeBoard({ board: 'ideas', el: document.getElementById('hub-board'), msgEl: document.getElementById('hub-board-msg'),
+                noun: 'idea', addLabel: '+ Add an idea', textLabel: 'Idea', rated: false }),
+    makeBoard({ board: 'sites', el: document.getElementById('hub-sites'), msgEl: document.getElementById('hub-sites-msg'),
+                noun: 'dive site idea', addLabel: '+ Add a dive site idea', textLabel: 'Dive site idea', rated: true }),
+  ];
+  const loadIdeas = () => BOARDS.forEach(b => b.load());
 
   function formMessage(form, text) {
     const el = form && form.querySelector('.tf-msg');
@@ -789,10 +1014,18 @@
 
   const hubTeam = document.getElementById('hub-team');
 
+  // "toggle" doesn't bubble, so listen while it's on its way down.
+  hubTeam.addEventListener('toggle', e => {
+    const card = e.target;
+    if (!card.matches || !card.matches('details.member')) return;
+    if (card.open) OPEN_MEMBERS.add(card.dataset.member); else OPEN_MEMBERS.delete(card.dataset.member);
+    saveOpen();
+  }, true);
+
   hubTeam.addEventListener('click', async e => {
     const edit = e.target.closest('[data-edit]');
     const add  = e.target.closest('[data-add-person]');
-    if (edit) { editing = { id: edit.dataset.edit }; renderTasksAndTimeline(); return; }
+    if (edit) { editing = { id: edit.dataset.edit, person: edit.dataset.editPerson }; renderTasksAndTimeline(); return; }
     if (add)  { editing = { person: add.dataset.addPerson, list: add.dataset.addList }; renderTasksAndTimeline(); return; }
     if (e.target.closest('[data-cancel]')) { editing = null; renderTasksAndTimeline(); return; }
 
@@ -804,6 +1037,12 @@
     }
   });
 
+  // Ticked people, in team order. Nobody ticked: the card the form is on.
+  const checkedPeople = form => {
+    const names = Array.from(form.querySelectorAll('input[name="people"]:checked')).map(i => i.value);
+    return names.length ? names : [form.dataset.person];
+  };
+
   hubTeam.addEventListener('submit', async e => {
     e.preventDefault();
     const form = e.target;
@@ -812,7 +1051,7 @@
     const task = {
       id:        form.dataset.id || '',
       updatedAt: existing ? existing.updatedAt : '',
-      person:    form.dataset.person,
+      person:    personField(checkedPeople(form)),
       list:      f.list.value,
       task:      f.task.value.trim(),
       status:    f.status.value,
