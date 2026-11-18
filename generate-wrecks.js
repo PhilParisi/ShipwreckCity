@@ -59,7 +59,7 @@ function imageLicenseJsonLd(wreck) {
   const objects = files.map(f => ({
     '@context':          'https://schema.org',
     '@type':             'ImageObject',
-    contentUrl:          `${SITE_URL}/img/targets/${wreck.id}/${f}`,
+    contentUrl:          `${SITE_URL}/img/targets/${wreck.id}/${encodeURIComponent(f)}`,
     name:                imageAltText(wreck, f),
     license:             IMAGE_LICENSE.url,
     acquireLicensePage:  IMAGE_LICENSE.acquirePage,
@@ -389,7 +389,7 @@ const sitemapEntries = [
   ...WRECKS.map(wreck => ({
     url:    `${SITE_URL}/lu-archive/${wreck.id}`,
     file:   `lu-archive/${wreck.id}.html`,
-    images: wreckImageFiles(wreck).map(f => `${SITE_URL}/img/targets/${wreck.id}/${f}`),
+    images: wreckImageFiles(wreck).map(f => `${SITE_URL}/img/targets/${wreck.id}/${encodeURIComponent(f)}`),
   })),
 ];
 

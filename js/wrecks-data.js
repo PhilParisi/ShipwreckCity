@@ -2819,7 +2819,7 @@ const WRECKS = [
     dimensions: "14' × 4.5'",
     footageItems: [],
     hasPrimetime: true,
-    images: ["frame1000_norecord.webp", "frame_0001.webp", "frame_0002.webp", "frame_0003.webp", "frame_0004.webp", "frame_0005.webp", "frame_0006.webp", "frame_0007.webp", "frame_0012.webp", "frame_0013.webp", "frame_0014.webp", "frame_0015.webp", "frame_0016.webp", "frame_0017.webp", "frame_0018.webp", "frame_0019.webp", "sidescan.webp", "sidescan2.webp"],
+    images: ["DeptLicense_nofile_2026-11-03 12-39-45.webp", "frame1000_norecord.webp", "frame_0001.webp", "frame_0002.webp", "frame_0003.webp", "frame_0004.webp", "frame_0005.webp", "frame_0006.webp", "frame_0007.webp", "frame_0012.webp", "frame_0013.webp", "frame_0014.webp", "frame_0015.webp", "frame_0016.webp", "frame_0017.webp", "frame_0018.webp", "frame_0019.webp", "sidescan.webp", "sidescan2.webp"],
     newTarget: false,
     diveDuration: null,
     diveDate: "5 May 2026, 6 May 2026",
@@ -3005,7 +3005,7 @@ const WRECKS = [
   },
   {
     id: "lu103",
-    name: "Smalll Wooden Boat",
+    name: "Small Wooden Boat",
     catalog: "#LU103",
     type: "Vessel",
     class: "Shipwreck",
