@@ -292,6 +292,37 @@ if (!ROWS_RE.test(archiveHtml)) {
   console.log(`  Wrote ${WRECKS.length} static rows into lu-archive.html.`);
 }
 
+// ── Media & publications cards (homepage + press page) ───────────────────
+// One list in js/media-data.js feeds both pages, written as plain HTML cards
+// between STATIC-MEDIA / STATIC-PUBLICATIONS markers so crawlers read every
+// card without JavaScript and the two pages can't drift apart.
+const mediaFile = fs.readFileSync(path.join(__dirname, 'js/media-data.js'), 'utf8');
+const { MEDIA, PUBLICATIONS } = new Function(mediaFile + '\nreturn { MEDIA, PUBLICATIONS };')();
+
+const mediaCardsHtml = items => items.map(c => `      <a class="media-card" href="${escapeHtml(c.href)}" target="_blank" rel="noopener">
+        <img class="media-card-thumb" src="${escapeHtml(c.thumb)}" alt="${escapeHtml(c.alt || `${c.source}: ${c.title}`)}" loading="lazy">
+        <div class="media-card-body">
+          <div class="media-card-source">${escapeHtml(c.source)}</div>
+          <div class="media-card-title">${escapeHtml(c.title)}</div>
+        </div>
+      </a>`).join('\n');
+
+const MEDIA_BLOCKS = [
+  { name: 'MEDIA',        items: MEDIA },
+  { name: 'PUBLICATIONS', items: PUBLICATIONS },
+];
+['index.html', 'press.html'].forEach(f => {
+  const file = path.join(__dirname, f);
+  let html = fs.readFileSync(file, 'utf8');
+  MEDIA_BLOCKS.forEach(({ name, items }) => {
+    const re = new RegExp(`(<!-- STATIC-${name}:START -->)[\\s\\S]*?(<!-- STATIC-${name}:END -->)`);
+    if (!re.test(html)) { console.warn(`  ⚠ STATIC-${name} markers not found in ${f} — cards not written.`); return; }
+    html = html.replace(re, (m, start, end) => `${start}\n${mediaCardsHtml(items)}\n      ${end}`);
+  });
+  fs.writeFileSync(file, html);
+});
+console.log(`  Wrote ${MEDIA.length} media + ${PUBLICATIONS.length} publication cards into index.html and press.html.`);
+
 // ── Static nav/footer in the top-level pages ─────────────────────────────
 // Each page's active nav item comes from its own buildNav('<key>') call.
 const topLevelPages = fs.readdirSync(__dirname).filter(f => f.endsWith('.html'));

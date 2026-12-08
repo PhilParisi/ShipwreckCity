@@ -23,6 +23,9 @@ ShipwreckCity's per-target SEO lives in the master archive CSV
                                              buildNav()/buildFooter() in js/site.js, between
                                              STATIC-NAV / STATIC-FOOTER markers — rerun the build
                                              after changing NAV_LINKS)
+                                          →  media + publication cards on index.html and press.html,
+                                             from js/media-data.js (between STATIC-MEDIA /
+                                             STATIC-PUBLICATIONS markers; never hand-edit the cards)
                                           →  "Last Update" stat on project.html / press.html
                                              (any data-archive-date element), set from the
                                              current archive CSV's filename date

@@ -87,6 +87,19 @@ const EVENTS = [
     // https://www.eventbrite.com/e/lectures-on-tap-beneath-lake-union-seattles-hidden-shipwrecks-tickets-2003224777234
   },
   {
+    title: "Shipwreck City at the Eastlake Zoo Tavern",
+    month: "JAN",
+    day: "19",
+    year: "2027",
+    time: "6:30 PM",
+    venue: "Eastlake Zoo Tavern",
+    address: "Seattle, WA",
+    image: "img/targets/lu110/primetime.webp",
+    imagePosition: "right",
+    badge: ["Free Admission", "No Registration Needed"],
+    description: "Barges, shipwrecks, and even cars rest at the bottom of Lake Union, and much of their story is still missing from Seattle's maritime history. Join the Shipwreck City team at the Eastlake Zoo Tavern for an evening talk, organized by the Eastlake Community Council, on how Finn, the project's small blue remote-controlled robot, is filming never-before-seen wrecks and building the city's most up-to-date shipwreck archive."
+  },
+  {
     title: "An Evening with Shipwreck City",
     month: "MAR",
     day: "03",

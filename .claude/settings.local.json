@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -c ' *)",
+      "Bash(python tools/csv_to_wrecks_data.py)",
+      "Bash(curl -s \"https://www.king5.com/article/news/local/remote-vehicles-shipwreck-city-lake-union-seattle/281-b3ad2d78-a84d-418e-90f0-09800fda29f7\")",
+      "Bash(awk -F',' 'NR>1 && $27 != \"NA\" && $27 != \"\" {print $3, $27}')",
+      "Bash(python3 tools/csv_to_wrecks_data.py)",
+      "Bash(python3 -)",
+      "Bash(git -C /home/parisi/PhilRepo/ShipwreckCity status --short)",
+      "Bash(bash /home/parisi/PhilRepo/ShipwreckCity/img/convert-to-webp.sh)",
+      "Bash(python3 /home/parisi/PhilRepo/ShipwreckCity/tools/csv_to_wrecks_data.py)",
+      "WebFetch(domain:www.smithsonianmag.com)",
+      "WebFetch(domain:dailygalaxy.com)",
+      "WebFetch(domain:www.msn.com)",
+      "WebFetch(domain:www.ktvb.com)",
+      "WebFetch(domain:nypost.com)",
+      "Bash(sed -i 's/display=optional/display=block/g' /home/parisi/PhilRepo/ShipwreckCity/wrecks/*.html && echo \"Done\")",
+      "WebFetch(domain:www.ecoportal.net)",
+      "Bash(sed -i 's/Download Images ↓/Download Raw .JPG Images ↓/g' /home/parisi/PhilRepo/ShipwreckCity/wrecks/*.html)",
+      "Bash(cwebp -version)",
+      "Bash(ffmpeg -version)",
+      "Bash(convert --version)",
+      "Bash(xargs du -cb)",
+      "Bash(node generate-wrecks.js)",
+      "Read(//usr/bin/**)",
+      "Bash(nvm use *)",
+      "Read(//home/parisi/.nvm/versions/**)",
+      "Read(//opt/**)",
+      "Read(//usr/**)",
+      "Bash(awk -F',' 'NR>1 && $25!=\"\" && $25!=\"NA\" {count++} END {print count \" sites with sc_rov_dive_date\"}' /home/parisi/PhilRepo/ShipwreckCity/data/target_master_archive_3June2026.csv)",
+      "Bash(awk -F',' 'NR>1 && $25!=\"\" && $25!=\"NA\" {print $3, \"|\", $25}' /home/parisi/PhilRepo/ShipwreckCity/data/target_master_archive_3June2026.csv)",
+      "Skill(run)",
+      "Skill(run:*)",
+      "Bash(python3 -m http.server 8765 &>/tmp/preview-server.log & *)",
+      "Bash(python3 -m http.server 8765 --directory .)",
+      "Bash(python3 -m http.server 8765)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:8765/support-preview.html)",
+      "Bash(chromium-browser --headless --disable-gpu --screenshot=/tmp/support-preview.png --window-size=1400,900 http://localhost:8765/support-preview.html)",
+      "Bash(chromium --headless --disable-gpu --screenshot=/tmp/support-preview.png --window-size=1400,900 http://localhost:8765/support-preview.html)",
+      "Bash(which google-chrome *)",
+      "Read(//snap/bin/**)",
+      "Read(//snap/**)",
+      "Bash(python3 -c \"from playwright.sync_api import sync_playwright; print\\('playwright ok'\\)\")",
+      "Bash(Xvfb :99 -screen 0 1400x900x24)",
+      "Bash(DISPLAY=:99 firefox --screenshot /tmp/support-preview.png --window-size=1400,900 http://localhost:8765/support-preview.html)"
+    ],
+    "additionalDirectories": [
+      "/home/parisi/PhilRepo/ShipwreckCity/wrecks",
+      "/tmp"
+    ]
+  }
+}

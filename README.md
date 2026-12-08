@@ -82,6 +82,29 @@ footage: "https://player.vimeo.com/video/123456789"
 
 ---
 
+## Adding press coverage or a publication
+
+**All media and publication cards live in one file: `js/media-data.js`**
+
+Add an entry at the top of `MEDIA` (newest first) or `PUBLICATIONS`:
+
+```js
+{
+  source: "KING5 News",
+  title:  "Article title as published",
+  href:   "https://example.com/article",
+  thumb:  "img/targets/lu076/primetime.webp",  // local image preferred
+  // alt: "optional custom alt text"           // default: "<source>: <title>"
+},
+```
+
+Then run `node generate-wrecks.js`. It writes the cards as plain HTML into
+both the homepage (Media / Publications) and the press page (Past Coverage /
+Publications), between the `STATIC-MEDIA` / `STATIC-PUBLICATIONS` markers.
+Don't edit the cards in `index.html` or `press.html` by hand.
+
+---
+
 ## Deploying to GitHub Pages
 
 1. Push this repo to GitHub
@@ -108,6 +131,7 @@ shipwreck-city/
 │   └── style.css           ← All styles
 ├── js/
 │   ├── wrecks-data.js      ← ★ EDIT THIS to add/edit wrecks
+│   ├── media-data.js       ← ★ EDIT THIS to add press coverage / publications
 │   └── site.js             ← Shared nav, footer, helpers
 ├── wrecks/
 │   ├── wreck-template.html ← Template (do not rename)
