@@ -33,6 +33,13 @@ ShipwreckCity's per-target SEO lives in the master archive CSV
                                              pre-Aug-2026 addresses to /lu-archive/; never edit or
                                              delete these by hand, and keep them out of the sitemap)
 
+`csv_to_wrecks_data.py` uses the master CSV with the newest date **in its
+filename** (`18Nov2026`), not the newest file timestamp. Before running it,
+check the CSV it will use is the one you expect. Link previews use
+`primetime_compress.jpg` if a target has one (a lower-res copy, for originals
+over 5 MB; never edit or replace an original photo), else `primetime.*`. Files
+ending in `_compress` are never listed as gallery photos.
+
 Nothing runs on its own: the pages are only (re)built when those two
 commands run. So **whenever a new or updated `target_master_archive_*.csv`
 appears in `data/archive/` — new targets or not — run the pipeline (step 6)

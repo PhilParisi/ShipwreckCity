@@ -107,15 +107,18 @@ Don't edit the cards in `index.html` or `press.html` by hand.
 
 ## Deploying to GitHub Pages
 
-1. Push this repo to GitHub
-2. Go to **Settings → Pages**
-3. Set source to **GitHub Actions**
+The site deploys with the workflow in `.github/workflows/deploy-pages.yml`
+(repo **Settings → Pages → Source: GitHub Actions**). Every push to `main`:
 
-From then on, every push to `main` automatically:
-- Runs `generate-wrecks.js` to build wreck pages
-- Deploys the full site to GitHub Pages
+- publishes every file tracked in git **except** the original `.jpg`/`.jpeg`/`.png`
+  photos in `img/targets/` (GitHub Pages allows 1 GB; the originals are over 2 GB).
+  The site only displays the `.webp` copies. Each target's `primetime*` files are
+  kept, for link previews and downloads.
+- does **not** run the build. Run `node generate-wrecks.js` locally and commit the
+  result before pushing.
 
-Your site will be at: `https://YOUR-USERNAME.github.io/REPO-NAME/`
+The original photos stay in the repo; they're just not copied to the website.
+Never edit or replace an original; make a suffixed copy (e.g. `primetime_compress.jpg`).
 
 ---
 

@@ -1,0 +1,70 @@
+# Publishes shipwreckcity.org to GitHub Pages on every push to main.
+#
+# Why this exists: the repo holds every full-resolution dive photo (over 2 GB),
+# but GitHub Pages only allows a 1 GB site. The site itself only shows the
+# .webp copies, so this publishes the repo WITHOUT the original .jpg/.jpeg/.png
+# files in img/targets/. The originals stay safe in the repo; they're just not
+# copied to the website.
+#
+# Kept on the site:
+#   - every page, script, style, data file and .webp image
+#   - img/targets/*/primetime* (each target's main photo in all its formats,
+#     incl. primetime_compress.jpg), used for link previews and downloads
+# Left off the site:
+#   - all other .jpg/.jpeg/.png files under img/targets/
+#   - .github/ and .claude/ (repo tooling, not part of the website)
+#
+# This does NOT run the build: run `node generate-wrecks.js` locally and
+# commit the result, as before. Requires Settings → Pages → Source:
+# "GitHub Actions".
+
+name: Deploy site to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # allows a manual re-run from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push cancels a deploy that hasn't finished.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+
+      - name: Copy the site without the original target photos
+        run: |
+          mkdir _site
+          # Only files tracked in git are published.
+          git ls-files -z | while IFS= read -r -d '' f; do
+            case "$f" in
+              .github/*|.claude/*) continue ;;
+              img/targets/*/primetime*) ;;   # keep: main photo, every format
+              img/targets/*.[jJ][pP][gG]|img/targets/*.[jJ][pP][eE][gG]|img/targets/*.[pP][nN][gG]) continue ;;
+            esac
+            printf '%s\0' "$f"
+          done | tar --null -T - -cf - | tar -xf - -C _site
+          echo "Published $(find _site -type f | wc -l) files, $(du -sh _site | cut -f1)"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

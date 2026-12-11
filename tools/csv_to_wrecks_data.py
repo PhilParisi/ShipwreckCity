@@ -10,6 +10,7 @@ CSV matching wreck_master_archive_*.csv and overwrites js/wrecks-data.js.
 """
 
 import csv
+import datetime
 import json
 import re
 import glob
@@ -254,7 +255,27 @@ def find_csv():
     files       = glob.glob(pattern)
     if not files:
         raise FileNotFoundError("No target_master_archive_*.csv found in data/archive/.")
-    return max(files, key=os.path.getmtime)  # most recent by modification time
+    # Newest by the date in the filename (e.g. ..._18Nov2026.csv). File
+    # modification times only break a same-date tie: copying or restoring files
+    # (e.g. moving to a new laptop) resets them, so they can't be trusted alone.
+    undated = [os.path.basename(f) for f in files if csv_filename_date(f) is None]
+    if undated:
+        print(f"  ⚠ no date found in filename, ranked oldest: {', '.join(undated)}")
+    return max(files, key=lambda f: (csv_filename_date(f) or datetime.date.min, os.path.getmtime(f)))
+
+MONTHS = {m: i for i, m in enumerate(
+    ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
+
+def csv_filename_date(path):
+    """Date in a master archive filename: '18Nov2026', '30July2026', '3June2026' → date.
+    None if the name has no recognisable date."""
+    m = re.search(r'_(\d{1,2})([A-Za-z]+)(\d{4})\.csv$', os.path.basename(path))
+    if not m or m.group(2)[:3].lower() not in MONTHS:
+        return None
+    try:
+        return datetime.date(int(m.group(3)), MONTHS[m.group(2)[:3].lower()], int(m.group(1)))
+    except ValueError:
+        return None
 
 IMG_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.webp', '.gif'}
 
@@ -287,6 +308,10 @@ def scan_images(slug, script_dir):
     sidescans = []
     for fname in deduped:
         name = os.path.splitext(fname)[0]
+        if name.lower().endswith('_compress'):
+            # Lower-res copies made from an original (e.g. primetime_compress.jpg,
+            # the link-preview image) are not gallery photos.
+            continue
         if name.lower() == 'primetime':
             has_primetime = True
         elif is_sidescan(fname):

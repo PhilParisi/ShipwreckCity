@@ -423,12 +423,16 @@
       probe.src = `${ROOT}/img/targets/${wreck.id}/primetime.${ext}`;
     })(0);
 
+    // Gallery "Download Raw .JPG Images" button: hidden for now (Dec 2026).
+    // The download code below is kept as-is; set to true to bring it back.
+    const SHOW_GALLERY_DOWNLOAD = false;
+
     function renderGallery(photos, dlPhotos) {
       if (!photos.length) return;
       galleryWrap.innerHTML = `
         <div style="display:flex;align-items:center;justify-content:space-between;margin-top:40px;flex-wrap:wrap;gap:12px;">
           <div class="section-label" style="margin-top:0;">Gallery</div>
-          <button id="gallery-download-btn" class="download-btn" style="font-size:15px;padding:10px 20px;">Download Raw .JPG Images ↓</button>
+          ${SHOW_GALLERY_DOWNLOAD ? `<button id="gallery-download-btn" class="download-btn" style="font-size:15px;padding:10px 20px;">Download Raw .JPG Images ↓</button>` : ''}
         </div>
         <div class="wreck-gallery">
           ${photos.map((src, i) => `<img src="${src}" alt="${imageAltText(wreck, src)}" loading="lazy" data-idx="${i}">`).join('')}
@@ -438,9 +442,11 @@
         img.addEventListener('click', () => openLightbox(photos, parseInt(img.dataset.idx)));
       });
 
-      document.getElementById('gallery-download-btn').addEventListener('click', () => {
-        showLicenseModal(() => downloadImagesZip(wreck.id, dlPhotos));
-      });
+      if (SHOW_GALLERY_DOWNLOAD) {
+        document.getElementById('gallery-download-btn').addEventListener('click', () => {
+          showLicenseModal(() => downloadImagesZip(wreck.id, dlPhotos));
+        });
+      }
     }
 
     async function downloadImagesZip(id, photos) {

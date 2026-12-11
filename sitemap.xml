@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-  <url><loc>https://shipwreckcity.org/</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://shipwreckcity.org/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://shipwreckcity.org/map</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://shipwreckcity.org/lu-archive</loc><lastmod>2026-11-18</lastmod></url>
   <url><loc>https://shipwreckcity.org/events</loc><lastmod>2026-12-10</lastmod></url>
@@ -9,9 +9,9 @@
   <url><loc>https://shipwreckcity.org/project</loc><lastmod>2026-11-18</lastmod></url>
   <url><loc>https://shipwreckcity.org/team</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://shipwreckcity.org/history</loc><lastmod>2026-11-03</lastmod></url>
-  <url><loc>https://shipwreckcity.org/press</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://shipwreckcity.org/press</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://shipwreckcity.org/contact</loc><lastmod>2026-11-14</lastmod></url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu001</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu001</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu001/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu001/wreck1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu001/wreck10.webp</image:loc></image:image>
@@ -31,7 +31,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu001/sidescan.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu001/sidescan2.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu002</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu002</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu002/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu002/debris1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu002/debris10.webp</image:loc></image:image>
@@ -46,7 +46,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu002/debris9.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu002/sidescan.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu003</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu003</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu003/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu003/barge1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu003/barge10.webp</image:loc></image:image>
@@ -64,7 +64,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu003/barge9.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu003/sidescan.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu004</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu004</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu004/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu004/debris1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu004/debris10.webp</image:loc></image:image>
@@ -123,7 +123,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu006/sidescan.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu006/sidescan2.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu007</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu007</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu007/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu007/barge10.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu007/barge11.webp</image:loc></image:image>
@@ -142,7 +142,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu007/barge_3.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu007/barge_4.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu008</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu008</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu008/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu008/irene_10.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu008/irene_11.webp</image:loc></image:image>
@@ -162,7 +162,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu008/irene_name1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu008/irene_name3.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu009</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu009</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu009/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu009/shipwreck2_1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu009/shipwreck2_2.webp</image:loc></image:image>
@@ -312,7 +312,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu025/ss1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu025/ss2.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu026</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu026</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu026/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu026/wreck1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu026/wreck10.webp</image:loc></image:image>
@@ -413,7 +413,7 @@
   </url>
   <url><loc>https://shipwreckcity.org/lu-archive/lu030</loc><lastmod>2026-11-03</lastmod></url>
   <url><loc>https://shipwreckcity.org/lu-archive/lu031</loc><lastmod>2026-11-03</lastmod></url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu032</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu032</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu032/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu032/barge1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu032/barge10.webp</image:loc></image:image>
@@ -1074,7 +1074,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu097/wreck_0008.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu097/sidescan.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu098</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu098</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu098/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu098/1_thumbnail.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu098/shipwreck1_2.webp</image:loc></image:image>
@@ -1088,7 +1088,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu098/stern_thumbnail.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu098/thumbnail.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu099</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu099</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu099/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu099/donga1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu099/donga10.webp</image:loc></image:image>
@@ -1114,7 +1114,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu099/donga9.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu099/onodaga_sidescan.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu100</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu100</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu100/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu100/c1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu100/c2.webp</image:loc></image:image>
@@ -1124,7 +1124,7 @@
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu100/c7.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu100/c8.webp</image:loc></image:image>
   </url>
-  <url><loc>https://shipwreckcity.org/lu-archive/lu101</loc><lastmod>2026-11-03</lastmod>
+  <url><loc>https://shipwreckcity.org/lu-archive/lu101</loc><lastmod>2026-12-11</lastmod>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu101/primetime.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu101/c1.webp</image:loc></image:image>
     <image:image><image:loc>https://shipwreckcity.org/img/targets/lu101/c10.webp</image:loc></image:image>

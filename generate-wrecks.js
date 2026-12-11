@@ -101,15 +101,36 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+// The link-preview (og:/twitter:) image: whichever primetime file the
+// target's folder actually holds, whatever its format. A lower-res
+// primetime_compress.jpg (a copy made from a too-large original — originals
+// are never edited) wins; then formats every social platform accepts; webp
+// (supported by most, not all) is last.
+const PREVIEW_IMAGE_NAMES = ['primetime_compress.jpg', 'primetime.jpg', 'primetime.jpeg', 'primetime.png', 'primetime.gif', 'primetime.webp'];
+const PREVIEW_MAX_BYTES   = 5 * 1024 * 1024;   // X/Twitter's limit; Facebook's is 8 MB
+function previewImageFor(wreck) {
+  if (!wreck.hasPrimetime) return FALLBACK_OG_IMAGE;
+  const dir   = path.join(__dirname, 'img/targets', wreck.id);
+  const files = fs.existsSync(dir) ? fs.readdirSync(dir) : [];
+  for (const name of PREVIEW_IMAGE_NAMES) {
+    const file = files.find(f => f.toLowerCase() === name);
+    if (!file) continue;
+    if (fs.statSync(path.join(dir, file)).size > PREVIEW_MAX_BYTES) {
+      console.warn(`  ⚠ ${wreck.id}'s link-preview image ${file} is over 5 MB — some platforms won't show it. Add a lower-res copy named primetime_compress.jpg.`);
+    }
+    return `${SITE_URL}/img/targets/${wreck.id}/${encodeURIComponent(file)}`;
+  }
+  console.warn(`  ⚠ ${wreck.id} is marked hasPrimetime but has no primetime.* image — using the site's default preview image.`);
+  return FALLBACK_OG_IMAGE;
+}
+
 function metaTagsFor(wreck) {
   // Per-target SEO comes from the archive CSV's seo_title / seo_description columns
   // (carried into wrecks-data.js by tools/csv_to_wrecks_data.py).
   const title       = escapeHtml(wreck.seoTitle || `${wreck.name} — Shipwreck City`);
   const description = escapeHtml(wreck.seoDescription || wreck.tagline || `${wreck.name} — Shipwreck City`);
   const pageUrl      = `${SITE_URL}/lu-archive/${wreck.id}`;
-  const image        = wreck.hasPrimetime
-    ? `${SITE_URL}/img/targets/${wreck.id}/primetime.jpg`
-    : FALLBACK_OG_IMAGE;
+  const image        = previewImageFor(wreck);
 
   if (!wreck.seoTitle || !wreck.seoDescription) {
     console.warn(`  ⚠ no seo_title/seo_description for ${wreck.id} — using auto-generated values. Fill them in the archive CSV.`);
