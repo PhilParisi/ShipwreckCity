@@ -135,28 +135,8 @@
 <!-- STATS -->
 <div class="stats-bar" id="stats-bar"></div>
 
-<!-- WRECK GRID -->
-<section class="wrecks-scroll-section">
-  <div class="wrecks-scroll-wrapper">
-    <button class="scroll-arrow scroll-arrow-left" id="scroll-left" aria-label="Scroll left">&#8592;</button>
-    <div class="wrecks-scroll-track" id="wrecks-grid"></div>
-    <button class="scroll-arrow scroll-arrow-right" id="scroll-right" aria-label="Scroll right">&#8594;</button>
-  </div>
-</section>
-
-<!-- MISSION STATEMENT -->
-<section style="padding:48px 10%;border-top:1px solid var(--text-primary);border-bottom:1px solid var(--text-primary);">
-  <div style="font-family:var(--font-display);font-size:28px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);text-align:center;margin-bottom:24px;">Our Mission</div>
-  <p style="font-family:var(--font-serif);font-size:31px;line-height:1.8;color:var(--text-primary);max-width:1200px;margin:0 auto;text-align:center;">
-    <a href="project" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration='underline';this.style.textDecorationColor='#4a9eba';" onmouseout="this.style.textDecoration='none';">Shipwreck City</a> is a local effort to <span style="color:var(--accent);">find</span>, <span style="color:var(--accent);">film</span>, <span style="color:var(--accent);">archive</span>, and <span style="color:var(--accent);">share</span> every <a href="lu-archive" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration='underline';this.style.textDecorationColor='#4a9eba';" onmouseout="this.style.textDecoration='none';">sunken vessel</a> in Lake Union, one of Seattle's most treasured waterways.
-  </p>
-</section>
-
 <!-- MAP -->
 <section class="map-section">
-  <div style="padding:0 10%;">
-    <a id="map-section-label" class="index-section-heading">Target Map</a>
-  </div>
   <div class="container">
     <div class="map-legend" id="type-legend" style="flex-wrap:wrap;"></div>
     <div style="display:flex;align-items:stretch;gap:0;">
@@ -177,6 +157,23 @@
     </div>
     </div>
   </div>
+</section>
+
+<!-- WRECK GRID -->
+<section class="wrecks-scroll-section">
+  <div class="wrecks-scroll-wrapper">
+    <button class="scroll-arrow scroll-arrow-left" id="scroll-left" aria-label="Scroll left">&#8592;</button>
+    <div class="wrecks-scroll-track" id="wrecks-grid"></div>
+    <button class="scroll-arrow scroll-arrow-right" id="scroll-right" aria-label="Scroll right">&#8594;</button>
+  </div>
+</section>
+
+<!-- MISSION STATEMENT -->
+<section style="padding:48px 10%;border-top:1px solid var(--text-primary);border-bottom:1px solid var(--text-primary);">
+  <div style="font-family:var(--font-display);font-size:28px;letter-spacing:3px;text-transform:uppercase;color:var(--text-muted);text-align:center;margin-bottom:24px;">Our Mission</div>
+  <p style="font-family:var(--font-serif);font-size:31px;line-height:1.8;color:var(--text-primary);max-width:1200px;margin:0 auto;text-align:center;">
+    <a href="project" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration='underline';this.style.textDecorationColor='#4a9eba';" onmouseout="this.style.textDecoration='none';">Shipwreck City</a> is a local effort to <span style="color:var(--accent);">find</span>, <span style="color:var(--accent);">film</span>, <span style="color:var(--accent);">archive</span>, and <span style="color:var(--accent);">share</span> every <a href="lu-archive" style="color:var(--accent);text-decoration:none;" onmouseover="this.style.textDecoration='underline';this.style.textDecorationColor='#4a9eba';" onmouseout="this.style.textDecoration='none';">sunken vessel</a> in Lake Union, one of Seattle's most treasured waterways.
+  </p>
 </section>
 
 <!-- PRIMETIME GALLERY -->
@@ -427,7 +424,6 @@
   // To promote the next talk, update showLectureAnnouncement() and uncomment this.
   // showLectureAnnouncement();
 
-  document.getElementById('map-section-label').href       = `${ROOT}/map`;
   document.getElementById('supporters-section-label').href = `${ROOT}/support`;
 
   // Hero photo — random vessel (not debris/infrastructure) on every load.
@@ -460,14 +456,14 @@
   const archiveDate = (ARCHIVE_CSV_FILENAME || '').replace('target_master_archive_', '').replace('.csv', '');
   document.getElementById('index-archive-status').textContent   = `The Shipwreck City Archive Dataset was last updated on: ${archiveDate.replace(/^(\d+)([A-Za-z]+)(\d{4})$/, '$1 $2 $3')}.`;
 
-  // Vessels stat: counted from the same "Type (New)" data as the Target Map legend,
+  // Wrecks stat (CSV type "Vessel"): counted from the same "Type (New)" data as the Target Map legend,
   // colored to match it, and linking to the archive pre-filtered to that type.
   // "Targets Visited" (65) and "New Wrecks" (5) are entered by hand on purpose.
   const typeStat = (type, label) => `
     <a class="stat" href="${ROOT}/lu-archive#${type}" style="text-decoration:none;cursor:pointer;"><div class="stat-num" style="color:${TYPE_COLORS[type]};">${WRECKS.filter(w => w.type === type).length}</div><div class="stat-label">${label}</div></a>`;
   document.getElementById('stats-bar').innerHTML = `
     <a class="stat" href="${ROOT}/lu-archive" style="text-decoration:none;cursor:pointer;"><div class="stat-num" style="color:#c87941;">${WRECKS.length}</div><div class="stat-label">Known Lakebed Targets</div></a>
-    ${typeStat('Vessel',         'Vessels and Counting (Shipwrecks, Barges, Cars)')}
+    ${typeStat('Vessel',         'Wrecks and Counting (Shipwrecks, Barges, Cars)')}
     <a class="stat" href="${ROOT}/lu-archive#recently-explored" style="text-decoration:none;cursor:pointer;"><div class="stat-num">65</div><div class="stat-label">Targets Visited so far</div></a>
     <a class="stat" href="${ROOT}/lu-archive#newly-uncovered" style="text-decoration:none;cursor:pointer;"><div class="stat-num">5</div><div class="stat-label">New Wrecks Uncovered</div></a>
   `;

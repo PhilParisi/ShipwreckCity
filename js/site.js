@@ -122,6 +122,12 @@ const TYPE_COLORS = {
   'Undetermined':   '#f08a3c',   // orange
 };
 const TYPE_COLOR_OTHER = '#6b7c8a';
+// Legend wording for a type, where it should differ from the CSV value. The
+// data (and archive filters/links) keep the CSV value; only the label changes.
+const TYPE_LEGEND_LABELS = {
+  'Vessel': 'Wreck',
+  '—':      'Unclassified',
+};
 function typeColor(wreck) {
   return TYPE_COLORS[wreck.type] || TYPE_COLOR_OTHER;
 }
@@ -137,7 +143,7 @@ function typeLegendHtml(wrecks) {
     ...Object.keys(counts).filter(t => !(t in TYPE_COLORS)).sort(),
   ];
   return order.map(t => `
-    <div class="legend-item"><div class="legend-dot" style="background:${TYPE_COLORS[t] || TYPE_COLOR_OTHER};"></div> ${t === '—' ? 'Unclassified' : t} (${counts[t]})</div>
+    <div class="legend-item"><div class="legend-dot" style="background:${TYPE_COLORS[t] || TYPE_COLOR_OTHER};"></div> ${TYPE_LEGEND_LABELS[t] || t} (${counts[t]})</div>
   `).join('');
 }
 
