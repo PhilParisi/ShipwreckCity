@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dive Sign-Ups — Shipwreck City</title>
+  <!-- Private page: shared by link only. Keep it out of search, the nav, and the sitemap.
+       It holds no schedule, names, or password. Those live in the team's Excel
+       workbook, reached through a Power Automate flow that only answers with the
+       right password. See tools/ms365-signups/SETUP.md. -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/png" href="img/thumbnails/favicon_master.png">
+  <link rel="apple-touch-icon" href="img/thumbnails/favicon_master.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=block">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .signup-wrap { max-width: 820px; }
+    .signup-intro {
+      font-family: var(--font-serif); font-size: 16px; line-height: 1.8;
+      color: var(--text-mid); margin-bottom: 28px;
+    }
+    .signup-field {
+      width: 100%; box-sizing: border-box; padding: 12px 14px;
+      font-family: var(--font-body); font-size: 16px;
+      background: var(--bg-deep); color: var(--text-primary);
+      border: 1px solid var(--border-mid);
+    }
+    .signup-field:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    .signup-label {
+      display: block; font-family: var(--font-body); font-size: 15px; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
+    }
+    .signup-btn {
+      font-family: var(--font-body); font-size: 15px; letter-spacing: 2px; text-transform: uppercase;
+      padding: 12px 24px; background: transparent; border: 1px solid var(--text-primary);
+      color: var(--text-primary); cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .signup-btn:hover:not(:disabled) { background: var(--text-primary); color: var(--bg-dark); }
+    .signup-btn:disabled { opacity: 0.5; cursor: default; }
+    .signup-btn.small { padding: 8px 16px; font-size: 14px; }
+    .signup-msg { font-family: var(--font-serif); font-size: 16px; line-height: 1.6; margin: 0 0 20px; }
+    .signup-msg:empty { display: none; }
+    .signup-msg.error   { color: #e8956a; }
+    .demo-banner {
+      font-family: var(--font-serif); font-size: 16px; line-height: 1.6; color: #f0c987;
+      border: 1px solid #b8924a; background: rgba(240,201,135,0.08); padding: 14px 18px; margin-bottom: 28px;
+    }
+    .demo-banner strong { font-family: var(--font-body); letter-spacing: 2px; text-transform: uppercase; font-size: 14px; display: block; margin-bottom: 4px; }
+    .signup-msg.success { color: #7fc4d8; border: 1px solid var(--accent-dim); background: rgba(74,158,186,0.08); padding: 14px 18px; }
+    #gate-form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
+    #gate-msg { margin-top: 14px; }
+
+    .dive-card { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 24px 28px; margin-bottom: 24px; }
+    .dive-date { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; color: var(--text-primary); line-height: 1.15; }
+    .dive-when { font-family: var(--font-body); font-size: 15px; letter-spacing: 1px; color: var(--accent); margin-top: 4px; }
+
+    .role-list { list-style: none; margin: 18px 0 0; padding: 0; }
+    .role-item { border-top: 1px solid var(--border); padding: 16px 0; }
+    .role-item:last-child { padding-bottom: 0; }
+    .role-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .role-name { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; color: var(--text-primary); }
+    .role-count { font-family: var(--font-body); font-size: 14px; letter-spacing: 1px; color: var(--accent); margin-left: 10px; }
+    .role-count.full { color: var(--text-faint); }
+    .role-desc { font-family: var(--font-serif); font-size: 15px; line-height: 1.7; color: var(--text-mid); margin-top: 4px; }
+    .slot-list { list-style: none; margin: 12px 0 0; padding: 0; }
+    .slot { border-left: 2px solid var(--border-mid); padding: 8px 0 8px 14px; margin-bottom: 6px; }
+    .slot.taken { border-left-color: var(--accent); }
+    .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 38px; }
+    .slot-label { font-family: var(--font-body); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-right: 12px; }
+    .slot-name { font-family: var(--font-serif); font-size: 17px; color: var(--text-primary); }
+    .slot-open { font-family: var(--font-serif); font-size: 16px; font-style: italic; color: var(--text-muted); }
+    .role-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; margin-top: 14px; }
+    .role-form .notes-wrap { grid-column: 1 / -1; }
+    .role-form textarea.signup-field { resize: vertical; min-height: 70px; font-family: var(--font-body); }
+    .role-form .signup-btn { justify-self: start; }
+    .signup-label .optional { text-transform: none; letter-spacing: 0; color: var(--text-faint); }
+    .role-form[hidden] { display: none; }
+    @media (max-width: 600px) {
+      .dive-card { padding: 20px; }
+      .role-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="nav-mount"><!-- STATIC-NAV:START -->
+  <nav class="site-nav" id="site-nav">
+    <a href="/" class="nav-logo">SHIPWRECK <span>CITY</span></a>
+    <button class="nav-hamburger" aria-label="Toggle menu" onclick="this.closest('.site-nav').classList.toggle('nav-open')">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links">
+      <a href="/lu-archive" class="">Archive</a>
+      <a href="/map" class="">Maps</a>
+      <a href="/support" class="">Support</a>
+      <a href="/events" class="">Events</a>
+      <a href="/tours" class="">Tours</a>
+      <a href="/team" class="">Team</a>
+      <a href="/project" class="">Project</a>
+      <a href="/history" class="">History</a>
+      <a href="/press" class="">Press</a>
+      <a href="/contact" class="">Contact</a>
+    </div>
+  </nav>
+<!-- STATIC-NAV:END --></div>
+
+<div class="page-hero">
+  <div class="page-hero-grid"></div>
+  <div class="page-hero-content">
+    <div class="hero-eyebrow">Field Season</div>
+    <h1 class="page-title">DIVE<br>SIGN-UPS</h1>
+  </div>
+</div>
+
+<section class="section container signup-wrap">
+
+  <!-- Shown only in demo mode (no flow URL in js/signups-config.js) -->
+  <div class="demo-banner" id="demo-banner" role="note" hidden>
+    <strong>Demo only</strong>
+    This page is a preview of what we're building. The sign-up workflow isn't set up yet:
+    any password works, the dives below are examples, and nothing you enter is saved or emailed.
+  </div>
+
+  <!-- Password gate -->
+  <div id="gate">
+    <p class="signup-intro">This page is for Shipwreck City dive crews. Enter the password you were given to see upcoming dives and open roles.</p>
+    <form id="gate-form">
+      <div>
+        <label class="signup-label" for="gate-password">Password</label>
+        <input class="signup-field" id="gate-password" type="password" autocomplete="off" required>
+      </div>
+      <div><button class="signup-btn" id="gate-btn" type="submit">Enter →</button></div>
+    </form>
+    <div class="signup-msg error" id="gate-msg" role="alert"></div>
+  </div>
+
+  <!-- Schedule, shown after the password is accepted -->
+  <div id="schedule" hidden>
+    <p class="signup-intro">
+      Pick a role on a dive and add your name and email. You can sign up for more than one role.
+      You'll get an email with the details and anything we need from you. Need to cancel or change?
+      Email <a href="mailto:phil@shipwreckcity.org" style="color:var(--accent);">phil@shipwreckcity.org</a>.
+    </p>
+    <div class="signup-msg" id="schedule-msg" role="status"></div>
+    <div id="dives"></div>
+  </div>
+
+</section>
+
+<div id="footer-mount"><!-- STATIC-FOOTER:START -->
+  <a href="https://buymeacoffee.com/shipwreckcity" target="_blank" rel="noopener" style="background:#0a1f2e;border-top:1px solid #1a4a6a;border-bottom:1px solid #1a4a6a;padding:14px 32px;display:flex;align-items:center;justify-content:center;gap:12px;text-decoration:none;transition:filter 0.2s;" onmouseover="this.style.filter='brightness(1.4)'" onmouseout="this.style.filter=''">
+    <span class="footer-support-text" style="font-family:var(--font-serif);font-size:16px;color:#7fc4d8;line-height:1.5;text-align:center;">— Support The Shipwreck City Project —</span>
+  </a>
+  <footer class="site-footer">
+    <div class="footer-logo">SHIPWRECK <span>CITY</span></div>
+    <div class="footer-copy">© 2026 Shipwreck City · Seattle, WA, USA</div>
+    <div class="footer-links">
+      <a href="/lu-archive">Archive</a>
+      <a href="/map">Maps</a>
+      <a href="/support">Support</a>
+      <a href="/events">Events</a>
+      <a href="/tours">Tours</a>
+      <a href="/team">Team</a>
+      <a href="/project">Project</a>
+      <a href="/history">History</a>
+      <a href="/press">Press</a>
+      <a href="/contact">Contact</a>
+    </div>
+  </footer>
+<!-- STATIC-FOOTER:END --></div>
+
+<script src="js/site.js"></script>
+<script src="js/signups-config.js"></script>
+<script>
+  // Talks to one Power Automate flow (URL in js/signups-config.js). Requests:
+  //   { action: 'list',   password }
+  //   { action: 'signup', password, date, time, location, role, name, email }
+  // Replies (always HTTP 200, JSON): { ok: true, ... } or { ok: false, error: '<code>' }.
+  // The list reply is { seats, taken, roles }: the Seats and Roles table rows as
+  // Excel returns them, and one { date, time, role, name } per seat taken, in
+  // sign-up order (names only: emails and notes never reach this page).
+  // Full contract: tools/ms365-signups/SETUP.md.
+
+  document.getElementById('nav-mount').innerHTML    = buildNav('');
+  document.getElementById('footer-mount').innerHTML = buildFooter();
+
+  const ERRORS = {
+    wrong_password: "That password isn't right. Please check it and try again.",
+    not_configured: "Sign-ups aren't set up yet. Please contact phil@shipwreckcity.org.",
+    bad_name:       'Please enter your name.',
+    bad_email:      'Please enter a valid email address.',
+    full:           'Sorry, that role just filled up. The list below is up to date.',
+    no_slot:        'That role is no longer available. The list below is up to date.',
+    server_error:   'Something went wrong. Please try again, or email phil@shipwreckcity.org.',
+    bad_request:    'Something went wrong. Please try again, or email phil@shipwreckcity.org.',
+    network:        "Couldn't reach the sign-up list. Check your connection and try again.",
+  };
+  const errorText = code => ERRORS[code] || ERRORS.server_error;
+
+  // Kept in memory only, so closing or reloading the page asks for it again.
+  let password = '';
+
+  // text/plain keeps this a "simple" request: no CORS preflight for the flow
+  // to answer. The flow parses the body as JSON itself.
+  async function callApi(payload) {
+    if (DEMO) return demoApi(payload);
+    try {
+      const res = await fetch(SIGNUPS_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, password }),
+      });
+      return await res.json();
+    } catch (e) {
+      return { ok: false, error: 'network' };
+    }
+  }
+
+  // ── Demo mode ─────────────────────────────────────────────────────────────
+  // While js/signups-config.js has no flow URL, the page runs on made-up dives
+  // kept in memory: any password works, nothing is saved or emailed. Setting
+  // the URL turns all of this off.
+  const DEMO = !SIGNUPS_API_URL;
+  if (DEMO) document.getElementById('demo-banner').hidden = false;
+
+  function demoDay(daysAhead) {
+    const d = new Date();
+    d.setDate(d.getDate() + daysAhead);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  const DEMO_DIVE_1 = demoDay(21), DEMO_DIVE_2 = demoDay(49);
+  const demoData = {
+    seats: [
+      { Date: DEMO_DIVE_1, Time: '8:00 AM', Location: 'Lake Union (example)', Role: 'Boat Captain', Seats: 1 },
+      { Date: DEMO_DIVE_1, Time: '8:00 AM', Location: 'Lake Union (example)', Role: 'Boat',         Seats: 1 },
+      { Date: DEMO_DIVE_1, Time: '8:00 AM', Location: 'Lake Union (example)', Role: 'Scuba Diver',  Seats: 4 },
+      { Date: DEMO_DIVE_1, Time: '8:00 AM', Location: 'Lake Union (example)', Role: 'ROV Pilot',    Seats: 1 },
+      { Date: DEMO_DIVE_2, Time: '9:00 AM', Location: 'Lake Union (example)', Role: 'Boat Captain', Seats: 1 },
+      { Date: DEMO_DIVE_2, Time: '9:00 AM', Location: 'Lake Union (example)', Role: 'Scuba Diver',  Seats: 4 },
+      { Date: DEMO_DIVE_2, Time: '9:00 AM', Location: 'Lake Union (example)', Role: 'ROV Pilot',    Seats: 1 },
+    ],
+    taken: [
+      { date: DEMO_DIVE_1, time: '8:00 AM', role: 'Boat Captain', name: 'Example Captain' },
+      { date: DEMO_DIVE_1, time: '8:00 AM', role: 'Scuba Diver',  name: 'Example Diver' },
+    ],
+    roles: [
+      { Role: 'Boat Captain', Description: 'Example description: runs the boat for the day.' },
+      { Role: 'Boat',         Description: 'Example description: provides a boat for the dive.' },
+      { Role: 'Scuba Diver',  Description: 'Example description: dives the target to film and survey it.' },
+      { Role: 'ROV Pilot',    Description: 'Example description: flies the ROV from the boat.' },
+    ],
+  };
+  async function demoApi(payload) {
+    await new Promise(r => setTimeout(r, 300));
+    if (payload.action === 'list') return { ok: true, ...demoData };
+    if (payload.action === 'signup') {
+      const seat = demoData.seats.find(s => s.Date === payload.date && s.Time === payload.time && s.Role === payload.role);
+      if (!seat) return { ok: false, error: 'no_slot' };
+      const taken = demoData.taken.filter(t => t.date === payload.date && t.time === payload.time && t.role === payload.role).length;
+      if (taken >= seat.Seats) return { ok: false, error: 'full' };
+      demoData.taken.push({ date: payload.date, time: payload.time, role: payload.role, name: payload.name });
+      return { ok: true };
+    }
+    return { ok: false, error: 'bad_request' };
+  }
+
+  // ── Password gate ─────────────────────────────────────────────────────────
+  document.getElementById('gate-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('gate-btn');
+    const msg = document.getElementById('gate-msg');
+    password = document.getElementById('gate-password').value;
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    msg.textContent = '';
+
+    const data = await callApi({ action: 'list' });
+
+    btn.disabled = false;
+    btn.textContent = 'Enter →';
+    if (!data.ok) {
+      password = '';
+      msg.textContent = errorText(data.error);
+      return;
+    }
+    document.getElementById('gate').hidden = true;
+    document.getElementById('schedule').hidden = false;
+    renderDives(data);
+  });
+
+  async function refresh() {
+    const data = await callApi({ action: 'list' });
+    if (data.ok) renderDives(data);
+  }
+
+  // ── Turning the flow's rows into dives ────────────────────────────────────
+  const clean = v => (v === null || v === undefined ? '' : String(v).trim());
+  // A column's value from a row, whether the flow sent it straight from Excel
+  // ("Date", "Role") or reshaped ("date", "role").
+  const col = (row, name) => clean(row[name] ?? row[name.toLowerCase()]);
+  const roleKey = r => clean(r).toLowerCase();
+
+  // Excel dates arrive as ISO text ("2027-03-13T00:00:00.000Z") when the flow's
+  // List rows uses ISO 8601, or as a serial number (46459) if it doesn't. Both
+  // become "2027-03-13". Anything else is passed through as typed.
+  function dayKey(raw) {
+    const v = clean(raw);
+    if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
+    if (/^\d+(\.\d+)?$/.test(v)) {
+      const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(v)) * 86400000);
+      return d.toISOString().slice(0, 10);
+    }
+    return v;
+  }
+  function todayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+  function prettyDate(key) {
+    const m = key.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return key;
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US',
+      { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+  }
+
+  function buildDives(data) {
+    const descriptions = {};
+    (data.roles || []).forEach(r => { if (col(r, 'Role')) descriptions[roleKey(col(r, 'Role'))] = col(r, 'Description'); });
+
+    const takenNames = {};                                          // in sign-up order
+    (data.taken || []).forEach(t => {
+      const k = [dayKey(col(t, 'Date')), col(t, 'Time'), roleKey(col(t, 'Role'))].join('|');
+      (takenNames[k] = takenNames[k] || []).push(col(t, 'Name'));
+    });
+
+    const today = todayKey();
+    const dives = [];
+    const byKey = {};
+    (data.seats || []).forEach(s => {
+      const day = dayKey(col(s, 'Date')), role = col(s, 'Role');
+      if (!day || !role) return;                                   // incomplete row
+      if (/^\d{4}-\d{2}-\d{2}$/.test(day) && day < today) return;  // past dive
+      const time = col(s, 'Time'), location = col(s, 'Location');
+      const diveKey = day + '|' + time;
+      if (!byKey[diveKey]) {
+        byKey[diveKey] = { day, time, location, roles: [] };
+        dives.push(byKey[diveKey]);
+      }
+      const seats = Math.max(1, parseInt(col(s, 'Seats'), 10) || 1); // blank = 1 seat
+      const names = takenNames[[day, time, roleKey(role)].join('|')] || [];
+      byKey[diveKey].roles.push({
+        role, seats, names, open: Math.max(0, seats - names.length),
+        description: descriptions[roleKey(role)] || '',
+        raw: { date: col(s, 'Date'), time, location, role },       // sent back as-is on sign-up
+      });
+    });
+    return dives.sort((a, b) => a.day.localeCompare(b.day));        // same day: as listed in Excel
+  }
+
+  // ── Drawing ───────────────────────────────────────────────────────────────
+  // Everything in the workbook was typed by people, so it's always set with
+  // textContent, never as HTML.
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function renderDives(data) {
+    const list = document.getElementById('dives');
+    list.textContent = '';
+    const dives = buildDives(data);
+    if (!dives.length) {
+      list.appendChild(el('p', 'signup-intro', 'No upcoming dives are posted yet. Check back soon.'));
+      return;
+    }
+    dives.forEach(dive => list.appendChild(diveCard(dive)));
+  }
+
+  function diveCard(dive) {
+    const card = el('div', 'dive-card');
+    card.appendChild(el('div', 'dive-date', prettyDate(dive.day)));
+    const when = [dive.time, dive.location].filter(Boolean).join(' · ');
+    if (when) card.appendChild(el('div', 'dive-when', when));
+
+    const roles = el('ul', 'role-list');
+    dive.roles.forEach(r => roles.appendChild(roleItem(dive, r)));
+    card.appendChild(roles);
+    return card;
+  }
+
+  function roleItem(dive, r) {
+    const item = el('li', 'role-item');
+    const head = el('div', 'role-head');
+    const title = el('div');
+    title.appendChild(el('span', 'role-name', r.role));
+    const full = r.open === 0;
+    title.appendChild(el('span', 'role-count' + (full ? ' full' : ''),
+      full ? 'Full'
+           : r.seats === 1 ? 'Open' : `${r.open} of ${r.seats} open`));
+    head.appendChild(title);
+    item.appendChild(head);
+    if (r.description) item.appendChild(el('div', 'role-desc', r.description));
+
+    // One line per seat: who has it, or an open slot with its own Sign Up.
+    const slots = el('ol', 'slot-list');
+    for (let i = 0; i < r.seats; i++) {
+      const slot = el('li', 'slot');
+      const slotHead = el('div', 'slot-head');
+      const left = el('div');
+      if (r.seats > 1) left.appendChild(el('span', 'slot-label', `${r.role} ${i + 1}`));
+      slotHead.appendChild(left);
+      slot.appendChild(slotHead);
+      if (i < r.names.length) {
+        slot.classList.add('taken');
+        left.appendChild(el('span', 'slot-name', r.names[i] || 'Taken'));
+      } else {
+        left.appendChild(el('span', 'slot-open', 'Open'));
+        const form = signupForm(dive, r);
+        const open = el('button', 'signup-btn small', 'Sign Up →');
+        open.type = 'button';
+        open.addEventListener('click', () => {
+          form.hidden = false;
+          open.hidden = true;
+          form.querySelector('input').focus();
+        });
+        slotHead.appendChild(open);
+        slot.appendChild(form);
+      }
+      slots.appendChild(slot);
+    }
+    item.appendChild(slots);
+    return item;
+  }
+
+  function signupForm(dive, r) {
+    const form = el('form', 'role-form');
+    form.hidden = true;
+    const field = (labelText, type, autocomplete, maxLength) => {
+      const wrap = el('label');
+      wrap.appendChild(el('span', 'signup-label', labelText));
+      const input = el('input', 'signup-field');
+      input.type = type;
+      input.required = true;
+      input.autocomplete = autocomplete;
+      input.maxLength = maxLength;
+      wrap.appendChild(input);
+      form.appendChild(wrap);
+      return input;
+    };
+    const name  = field('Your Name', 'text', 'name', 80);
+    const email = field('Email', 'email', 'email', 120);
+
+    const notesWrap = el('label', 'notes-wrap');
+    const notesLabel = el('span', 'signup-label', 'Notes ');
+    notesLabel.appendChild(el('span', 'optional', '(optional)'));
+    notesWrap.appendChild(notesLabel);
+    const notes = el('textarea', 'signup-field');
+    notes.rows = 2;
+    notes.maxLength = 500;
+    notesWrap.appendChild(notes);
+    form.appendChild(notesWrap);
+
+    const btn = el('button', 'signup-btn', 'Submit');
+    btn.type = 'submit';
+    form.appendChild(btn);
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!name.value.trim())                              { showMsg('error', errorText('bad_name'));  return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { showMsg('error', errorText('bad_email')); return; }
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting…';
+      const data = await callApi({
+        action:   'signup',
+        date:     r.raw.date,
+        time:     r.raw.time,
+        location: r.raw.location,
+        role:     r.raw.role,
+        name:     name.value.trim(),
+        email:    email.value.trim(),
+        notes:    notes.value.trim(),
+      });
+      btn.disabled = false;
+      btn.textContent = 'Submit';
+
+      if (data.ok) {
+        showMsg('success', `You're locked in as ${r.role} on ${prettyDate(dive.day)}. ` +
+                           (DEMO ? `(Demo: in the real version, a confirmation email would go to ${email.value.trim()}.)`
+                                 : `A confirmation email is on its way to ${email.value.trim()}.`));
+        await refresh();
+      } else {
+        showMsg('error', errorText(data.error));
+        if (data.error === 'full' || data.error === 'no_slot') await refresh();
+      }
+    });
+
+    function showMsg(kind, text) {
+      const msg = document.getElementById('schedule-msg');
+      msg.className = 'signup-msg ' + kind;
+      msg.textContent = text;
+      msg.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    return form;
+  }
+</script>
+</body>
+</html>

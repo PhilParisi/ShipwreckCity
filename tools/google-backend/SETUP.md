@@ -1,13 +1,15 @@
 # Google backend setup
 
-One private Google Sheet, with one Google Apps Script attached, serves two pages:
+One private Google Sheet, with one Google Apps Script attached, serves the
+**hub** (`hub.html`): the team's editable Tasks, Bulletin Board and Future Dive
+Site Ideas.
 
-- **Dive sign-up** (`dive-signup.html`): dive slots and who's signed up
-- **Hub** (`hub.html`): the team's editable Tasks, Bulletin Board and Future
-  Dive Site Ideas
+The hub stores nothing itself. Everything lives in the Sheet, and the script
+(`Code.gs`) answers the hub.
 
-The pages store nothing themselves. Everything lives in the Sheet, and the
-script (`Code.gs`) answers the pages.
+Dive sign-ups used to live here too. They moved to Microsoft 365 in December
+2026 (`/signups`, see `tools/ms365-signups/SETUP.md`). To remove the old
+sign-up code from a live script, see "Removing the old dive sign-up" below.
 
 **Never put a password or key in this repo.** It's public. They go only in
 Script Properties (step 4).
@@ -22,12 +24,11 @@ Script Properties (step 4).
 
 3. **Create the tabs.** In the editor's function dropdown, pick `setup` and click
    Run. Google asks for permission the first time; approve it. The Sheet now has
-   `Slots`, `Signups`, `Tasks` and `Changes` tabs. Running it again is safe; it
+   `Tasks` and `Changes` tabs. Running it again is safe; it
    never touches tabs that already have content.
 
 4. **Add the secrets.** In Apps Script: Project Settings (gear icon) → Script
-   Properties → Add script property. Add two:
-   - `PASSWORD`: the dive sign-up password
+   Properties → Add script property. Add one:
    - `HUB_KEY`: the contents of `private/team-hub-api-key.txt` on Phil's
      computer (open it in a text editor and copy the single line). This is
      **not** the hub password. It's a separate random key, sealed inside the
@@ -37,37 +38,17 @@ Script Properties (step 4).
    - Execute as: **Me**
    - Who has access: **Anyone**
 
-   "Anyone" means the pages can reach the script. The script still returns
-   nothing without the password or key. Click Deploy and copy the Web app URL
+   "Anyone" means the hub can reach the script. The script still returns
+   nothing without the key. Click Deploy and copy the Web app URL
    (ends in `/exec`).
 
 6. **Connect the pages.** In `js/team-api-config.js`, set
-   `const TEAM_API_URL = '...';` to that URL, commit, and push. Both pages read
-   it from there. The URL isn't secret; it's useless without the password or key.
+   `const TEAM_API_URL = '...';` to that URL, commit, and push. The hub reads
+   it from there. The URL isn't secret; it's useless without the key.
 
 7. **Re-add the starting tasks.** Once connected, the hub's Tasks come only
    from the Sheet, which starts empty. Add any tasks from the old saved copy
    with "+ Add" on the hub (for example Evan's DARE-LES item).
-
-## Dive sign-up
-
-**Add a slot:** add a row to the `Slots` tab.
-
-| Date | Time | Location | Spots | Notes | Slot ID (auto) |
-|---|---|---|---|---|---|
-| 3/13/2027 | 9:00 AM | South Lake Union | 4 | Meet at the dock | *(leave blank)* |
-
-- Date and Spots are required. A row missing either doesn't appear.
-- Leave Slot ID blank; it fills in automatically. Don't edit it afterward, since
-  it links the slot to its sign-ups.
-- Past dates disappear from the page but stay in the Sheet.
-
-**See who signed up:** the `Signups` tab has everyone's name and email.
-
-**Remove someone:** delete their row in `Signups`. The spot reopens.
-
-**Share with divers:** send the link `https://shipwreckcity.org/dive-signup` and
-the password. Nothing on the public site links to it.
 
 ## Hub tasks
 
@@ -108,9 +89,6 @@ no due date. Each row records who added it and when, and changes are logged in
 
 ## Changing things later
 
-**Change the dive password:** edit `PASSWORD` in Script Properties. It takes
-effect immediately, with no redeploy.
-
 **Change the hub's team key:** delete `private/team-hub-api-key.txt`, rebuild
 the hub (`node tools/team-hub/build-team-hub.js`), put the new key in `HUB_KEY`,
 and push `hub.html`.
@@ -118,3 +96,16 @@ and push `hub.html`.
 **Change Code.gs:** paste the new version, then Deploy → Manage deployments →
 edit (pencil) → Version: New version → Deploy. Saving alone doesn't update the
 live script. This keeps the same URL.
+
+## Removing the old dive sign-up (one time, Dec 2026)
+
+`Code.gs` in this repo no longer has the dive sign-up. The live script keeps
+the old code until it's updated:
+
+1. Paste the new `Code.gs` and deploy a new version (see "Change Code.gs"
+   above). The hub keeps working, with the same URL.
+2. In Script Properties, delete `PASSWORD`. Leave `HUB_KEY` alone.
+3. In the Sheet, delete the `Slots` and `Signups` tabs, if you no longer need
+   them.
+
+Until then, the old code stays live but unused: no page calls it any more.

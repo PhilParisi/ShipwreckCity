@@ -45,18 +45,6 @@
     .hub-topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .hub-updated { font-family: var(--font-body); font-size: 15px; letter-spacing: 1px; color: var(--text-muted); }
 
-    /* Hub menu: this team page, plus the field work sign-up */
-    .hub-menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 28px 0 8px; }
-    .hub-tile {
-      display: block; text-decoration: none; background: var(--bg-card); border: 1px solid var(--border-mid);
-      padding: 20px 24px; transition: background 0.2s, border-color 0.2s;
-    }
-    a.hub-tile:hover { background: var(--bg-hover); border-color: var(--accent); }
-    .hub-tile.is-current { border-color: var(--accent); }
-    .hub-tile-kicker { font-family: var(--font-body); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
-    .hub-tile-title { font-family: var(--font-display); font-size: 28px; letter-spacing: 1px; color: var(--text-primary); margin-top: 4px; }
-    .hub-tile-text { font-family: var(--font-serif); font-size: 15px; line-height: 1.6; color: var(--text-mid); margin-top: 4px; }
-
     .hub-section { margin-top: 56px; }
     .hub-section h2 {
       font-family: var(--font-display); font-size: 40px; letter-spacing: 1px; color: var(--text-primary);
@@ -352,19 +340,6 @@
       <div class="hub-updated" id="hub-updated"></div>
       <button class="hub-btn" id="hub-lock" type="button">Lock</button>
     </div>
-
-    <nav class="hub-menu" aria-label="Hub pages">
-      <div class="hub-tile is-current">
-        <div class="hub-tile-kicker">You're here</div>
-        <div class="hub-tile-title">Team</div>
-        <div class="hub-tile-text">Timeline, priorities and what's simmering.</div>
-      </div>
-      <a class="hub-tile" href="dive-signup">
-        <div class="hub-tile-kicker">Field Work</div>
-        <div class="hub-tile-title">Dive Sign-Up →</div>
-        <div class="hub-tile-text">Pick a dive slot. Uses its own password.</div>
-      </a>
-    </nav>
 
     <div class="hub-section">
       <h2>Timeline</h2>
