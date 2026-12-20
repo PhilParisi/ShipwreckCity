@@ -441,28 +441,28 @@
   // buttons at the bottom. Dives without a readable date show in every month.
   let shownDives = [];
   function showMonth(focusLabel) {
-    const bounds = monthBounds(shownDives);
-    renderCalendar(shownDives, bounds);
+    const months = divesMonths(shownDives);
+    renderCalendar(shownDives, months);
     const list = document.getElementById('dives');
     list.textContent = '';
-    const inMonth = shownDives.filter(d => !isDay(d.day) || !bounds || d.day.startsWith(calMonth));
+    const inMonth = shownDives.filter(d => !isDay(d.day) || !months || d.day.startsWith(calMonth));
     if (!inMonth.length) list.appendChild(el('p', 'signup-intro', 'No dives this month.'));
     inMonth.forEach(dive => list.appendChild(diveCard(dive)));
-    if (bounds && bounds.first < bounds.last) list.appendChild(monthButtons(bounds));
+    if (months && months.length > 1) list.appendChild(monthButtons(months));
     if (focusLabel) {
       const again = document.querySelector(`#calendar [aria-label="${focusLabel}"]`);
       (again && !again.disabled ? again : document.getElementById('cal-title')).focus();
     }
   }
 
-  function monthButtons(bounds) {
+  function monthButtons(months) {
     const nav = el('div', 'month-nav');
     const button = (text, by, off) => {
       const b = el('button', 'signup-btn', text);
       b.type = 'button';
       b.disabled = off;
       b.addEventListener('click', () => {
-        calMonth = shiftMonth(calMonth, by);
+        calMonth = stepMonth(months, by);
         showMonth();
         const cal = document.getElementById('calendar');
         cal.scrollIntoView({ block: 'start', behavior: 'smooth' });
@@ -470,41 +470,38 @@
       });
       return b;
     };
-    nav.append(button('← Previous month', -1, calMonth <= bounds.first),
-               button('Next month →', 1, calMonth >= bounds.last));
+    nav.append(button('← Previous month', -1, calMonth === months[0]),
+               button('Next month →', 1, calMonth === months[months.length - 1]));
     return nav;
   }
 
   // ── Calendar ──────────────────────────────────────────────────────────────
-  // One month at a time, from this month to the last month with a dive. Each
+  // One month at a time, moving only between months that have dives. Each
   // dive shows its filled seats: green under half, yellow from half, red full.
   let calMonth = '';                                               // "2027-03"; kept across refreshes
 
-  function shiftMonth(month, by) {
-    const [y, m] = month.split('-').map(Number);
-    const d = new Date(y, m - 1 + by, 1);
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-  }
 
   const isDay = day => /^\d{4}-\d{2}-\d{2}$/.test(day);
 
-  // The months you can move between (this month to the last dive's month), with
-  // calMonth kept inside them. Null if no dive has a readable date.
-  function monthBounds(dives) {
-    const dated = dives.filter(d => isDay(d.day));
-    if (!dated.length) return null;
-    const first = todayKey().slice(0, 7), last = dated[dated.length - 1].day.slice(0, 7);
-    if (!calMonth) calMonth = dated[0].day.slice(0, 7);
-    if (calMonth < first) calMonth = first;
-    if (calMonth > last)  calMonth = last;
-    return { first, last };
+  // The months that have dives ("2027-01", ...), in order; the arrows and month
+  // buttons move only between these. calMonth stays one of them: the first,
+  // unless the month being looked at still has dives. Null if no dive has a
+  // readable date.
+  function divesMonths(dives) {
+    const months = [...new Set(dives.filter(d => isDay(d.day)).map(d => d.day.slice(0, 7)))];
+    if (!months.length) return null;
+    if (!months.includes(calMonth)) calMonth = months.find(m => m > calMonth) || months[months.length - 1];
+    if (!calMonth || calMonth < months[0]) calMonth = months[0];
+    return months;
+  }
+  function stepMonth(months, by) {
+    return months[months.indexOf(calMonth) + by] || calMonth;
   }
 
-  function renderCalendar(dives, bounds) {
+  function renderCalendar(dives, months) {
     const cal = document.getElementById('calendar');
     cal.textContent = '';
-    if (!bounds) return;
-    const { first, last } = bounds;
+    if (!months) return;
     const dated = dives.filter(d => isDay(d.day));
 
     const [y, m] = calMonth.split('-').map(Number);
@@ -515,7 +512,7 @@
       b.setAttribute('aria-label', label);
       b.disabled = off;
       b.addEventListener('click', () => {
-        calMonth = shiftMonth(calMonth, by);
+        calMonth = stepMonth(months, by);
         showMonth(label);
       });
       return b;
@@ -525,8 +522,8 @@
     title.id = 'cal-title';
     title.tabIndex = -1;                                           // the bottom buttons move focus here
     title.setAttribute('aria-live', 'polite');
-    head.append(navButton('←', 'Previous month', -1, calMonth <= first), title,
-                navButton('→', 'Next month', 1, calMonth >= last));
+    head.append(navButton('←', 'Previous month', -1, calMonth === months[0]), title,
+                navButton('→', 'Next month', 1, calMonth === months[months.length - 1]));
     cal.appendChild(head);
 
     const grid = el('div', 'cal-grid');
