@@ -20,7 +20,8 @@ only in Script Properties (step 4).
 3. **Create the tabs.** In the toolbar's function dropdown pick `setup`, then
    click **Run**. Google asks for permission the first time: choose your
    account, and if it says "Google hasn't verified this app", click
-   **Advanced → Go to … (unsafe)**, then allow. (It's your own script.) The Sheet
+   **Advanced → Go to … (unsafe)**, then allow. (It's your own script. It asks for Gmail access so it
+   can send the confirmations from your mailbox.) The Sheet
    now has Seats, Signups, Roles and Email tabs with example rows.
 
 4. **Set the password.** In Apps Script: **Project Settings** (gear icon) →
@@ -74,9 +75,8 @@ for those notices every 10 minutes. It changes **Confirmation email** to
 "BOUNCED" in Signups and emails the **Replies go to** address with the person's
 name and phone number. The seat stays held.
 
-It needs permission to read that Gmail account. It only searches for bounce
-notices, but Google's permission covers the whole mailbox. Skip it if that
-account holds private mail.
+It reads that Gmail account to find them. It only searches for bounce notices.
+Skip it if you'd rather the script never read the mailbox.
 
 1. In Apps Script, click **+ → Script** next to Files, name it `Bounces`, and
    paste in all of `Bounces.gs`. Save.

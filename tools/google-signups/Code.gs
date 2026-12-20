@@ -307,12 +307,14 @@ function sendConfirmation_(seat, name, phone, email, notes) {
     });
   };
 
-  var message = {
-    to:      email,
-    subject: oneLine_(fill(settings['subject'])) || 'Your Shipwreck City dive sign-up',
-    body:    fill(settings['message']).replace(/\n{3,}/g, '\n\n'),
-    name:    settings['sender name'] || 'Shipwreck City'
-  };
-  if (settings['replies go to']) message.replyTo = settings['replies go to'];
-  MailApp.sendEmail(message);
+  var options = { name: settings['sender name'] || 'Shipwreck City' };
+  if (settings['replies go to']) options.replyTo = settings['replies go to'];
+  // GmailApp, not MailApp: it sends from the account's own mailbox, so emails
+  // show in its Sent folder and bounce notices come back for Bounces.gs to find.
+  GmailApp.sendEmail(
+    email,
+    oneLine_(fill(settings['subject'])) || 'Your Shipwreck City dive sign-up',
+    fill(settings['message']).replace(/\n{3,}/g, '\n\n'),
+    options
+  );
 }

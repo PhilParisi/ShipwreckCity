@@ -18,13 +18,22 @@ function stopBounceCheck() {
   });
 }
 
+/** Who a bounce notice is about: its header says, or else its wording does
+ *  ("Your message wasn't delivered to x@example.com because..."). */
+function failedAddresses_(message) {
+  var header = message.getHeader('X-Failed-Recipients');
+  if (header) return header.split(',');
+  var match = message.getPlainBody().match(/delivered to[\s*<]+([^\s*<>]+@[^\s*<>]+)/i);
+  return match ? [match[1]] : [];
+}
+
 function checkBounces() {
   var bounces = [];                                                // { email, time }
   GmailApp.search('in:anywhere from:mailer-daemon newer_than:3d', 0, 50).forEach(function (thread) {
     thread.getMessages().forEach(function (message) {
       if (!/mailer-daemon/i.test(message.getFrom())) return;
       if (/delay|incomplete/i.test(message.getSubject())) return;  // Google is still trying
-      message.getHeader('X-Failed-Recipients').split(',').forEach(function (address) {
+      failedAddresses_(message).forEach(function (address) {
         if (address.trim()) bounces.push({ email: address.trim().toLowerCase(), time: message.getDate().getTime() });
       });
     });
