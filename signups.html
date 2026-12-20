@@ -29,7 +29,7 @@
     }
     .signup-field:focus { outline: 2px solid var(--accent); }
     .signup-label {
-      display: block; font-family: var(--font-body); font-size: 15px; letter-spacing: 2px;
+      display: block; font-family: var(--font-body); font-size: 13.5px; letter-spacing: 2px;
       text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
     }
     .signup-btn {
@@ -88,10 +88,11 @@
     .slot { border-left: 2px solid var(--border-mid); padding: 8px 0 8px 14px; margin-bottom: 6px; }
     .slot.taken { border-left-color: var(--accent); }
     .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 38px; }
-    .slot-label { font-family: var(--font-body); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); margin-right: 12px; }
+    .slot-label { font-family: var(--font-body); font-size: 11.7px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); margin-right: 12px; }
     .slot-name { font-family: var(--font-serif); font-size: 17px; color: var(--text-primary); }
     .slot-open { font-family: var(--font-serif); font-size: 16px; font-style: italic; color: var(--text-muted); }
     .role-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; margin-top: 14px; }
+    .role-form .signup-field { font-size: 14.4px; }
     .role-form .notes-wrap { grid-column: 1 / -1; }
     .role-form textarea.signup-field { resize: vertical; min-height: 70px; font-family: var(--font-body); }
     .role-form .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
@@ -104,6 +105,7 @@
       .cal-head .signup-btn { padding: 8px 12px; }
       .dive-card { padding: 20px; }
       .role-form { grid-template-columns: 1fr; }
+      .role-form .signup-field { font-size: 16px; }              /* iPhones zoom in on anything smaller */
     }
   </style>
 </head>
@@ -218,6 +220,7 @@
     bad_name:       'Please enter your name.',
     bad_phone:      'Please enter a valid phone number with area code. Outside the US and Canada, start with + and the country code.',
     bad_cert:       'Please enter your diver certification agency and number.',
+    bad_dan:        'Please enter your DAN insurance number.',
     email_mismatch: "Those two email addresses don't match. Please check them.",
     bad_email:      'Please enter a valid email address.',
     full:           'Sorry, that role just filled up. The list below is up to date.',
@@ -596,13 +599,12 @@
       return input;
     };
     const name  = field('First and Last Name', 'text', 'name', 80);
-    const phone = field('Phone', 'tel', 'tel', 30);
+    const phone = field('Phone (in the form 012-345-6789)', 'tel', 'tel', 30);
     const email = field('Email', 'email', 'email', 120);
     const email2 = field('Confirm Email', 'email', 'off', 120);
     const isDiver = roleKey(r.role) === 'scuba diver';
     const cert = isDiver ? field('Diver Certification # (agency and number)', 'text', 'off', 60) : null;
-    const dan  = isDiver ? field('DAN Insurance # (optional)', 'text', 'off', 60) : null;
-    if (dan) dan.required = false;
+    const dan  = isDiver ? field('DAN Insurance #', 'text', 'off', 60) : null;
 
     const notesWrap = el('label', 'notes-wrap');
     const [notesTitle, notesHint] = NOTES_PROMPTS[roleKey(r.role)] || ['Notes', 'optional'];
@@ -635,6 +637,7 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { showMsg('error', errorText('bad_email')); return; }
       if (email2.value.trim().toLowerCase() !== email.value.trim().toLowerCase()) { showMsg('error', errorText('email_mismatch')); return; }
       if (cert && !cert.value.trim())                      { showMsg('error', errorText('bad_cert')); return; }
+      if (dan && !dan.value.trim())                        { showMsg('error', errorText('bad_dan')); return; }
 
       btn.disabled = cancel.disabled = true;
       btn.textContent = 'Submitting…';
