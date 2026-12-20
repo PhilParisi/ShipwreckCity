@@ -10,8 +10,8 @@
  *
  * What the page can get from this script:
  *   - nothing at all without the password
- *   - with it: the dives, who has each seat (names only, never emails or
- *     notes), and the ability to add a sign-up
+ *   - with it: the dives, who has each seat (names only, never phone
+ *     numbers, emails or notes), and the ability to add a sign-up
  */
 
 var SEATS_SHEET   = 'Seats';
@@ -20,7 +20,7 @@ var ROLES_SHEET   = 'Roles';
 var EMAIL_SHEET   = 'Email';
 
 var SEATS_HEADERS   = ['Date', 'Time', 'Location', 'Role', 'Seats'];
-var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Email', 'Notes', 'Confirmation email'];
+var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Notes', 'Confirmation email'];
 var ROLES_HEADERS   = ['Role', 'Description', 'Email paragraph'];
 var EMAIL_HEADERS   = ['Setting', 'Value'];
 
@@ -82,7 +82,7 @@ function ensureSheet_(ss, name, headers, rows, columnFormats) {
 /**
  * All requests arrive here as POST with a JSON body:
  *   { action: 'list',   password }
- *   { action: 'signup', password, date, time, location, role, name, email, notes }
+ *   { action: 'signup', password, date, time, location, role, name, phone, email, notes }
  * Replies are JSON: { ok: true, ... } or { ok: false, error: '<code>' }.
  *   list:    { ok, seats: [{ Date, Time, Location, Role, Seats }],
  *              taken: [{ date, time, role, name }], roles: [{ Role, Description }] }
@@ -187,11 +187,40 @@ function slotKey_(date, time, role) {
   return [oneLine_(date), oneLine_(time), oneLine_(role).toLowerCase()].join('|');
 }
 
+/** A tidy phone number, or '' if it isn't one. signups.html checks the same thing. */
+function cleanPhone_(text) {
+  var t = oneLine_(text), digits = t.replace(/\D/g, '');
+  if (!/^\+?[\d\s().\-]+$/.test(t)) return '';
+  var us = digits.match(/^1?([2-9]\d{2})([2-9]\d{2})(\d{4})$/);
+  if (us) return '(' + us[1] + ') ' + us[2] + '-' + us[3];
+  return /^\+[2-9]/.test(t) && digits.length >= 8 && digits.length <= 15 ? t : '';
+}
+
+/** Where each Signups column is (1 = first), adding any that are missing at the
+ *  end. So the columns can be in any order, and older Sheets get Phone added. */
+function signupColumns_(sheet) {
+  var headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0]
+    .map(function (h) { return String(h).trim(); });
+  var columns = {};
+  SIGNUPS_HEADERS.forEach(function (header) {
+    var i = headers.indexOf(header);
+    if (i === -1) {
+      i = headers.push(header) - 1;
+      if (i + 1 > sheet.getMaxColumns()) sheet.insertColumnAfter(sheet.getMaxColumns());
+      sheet.getRange(1, i + 1).setValue(header).setFontWeight('bold');
+    }
+    columns[header] = i + 1;
+  });
+  return columns;
+}
+
 function signUp_(req) {
   var name  = oneLine_(req.name);
+  var phone = cleanPhone_(req.phone);
   var email = String(req.email || '').trim();
   var notes = String(req.notes || '').trim().slice(0, MAX_NOTES_LENGTH);
   if (!name || name.length > MAX_NAME_LENGTH) return { ok: false, error: 'bad_name' };
+  if (!phone) return { ok: false, error: 'bad_phone' };
   if (email.length > MAX_EMAIL_LENGTH || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
     return { ok: false, error: 'bad_email' };
   }
@@ -210,24 +239,33 @@ function signUp_(req) {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SIGNUPS_SHEET);
     var row   = sheet.getLastRow() + 1;
     if (row > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
-    sheet.getRange(row, 1).setNumberFormat('yyyy-mm-dd h:mm am/pm');
-    sheet.getRange(row, 2, 1, 2).setNumberFormat('@');             // date and time kept as typed
-    sheet.getRange(row, 1, 1, 8).setValues([[
-      new Date(), seat.Date, seat.Time, plainText_(seat.Location), plainText_(seat.Role),
-      plainText_(name), plainText_(email), plainText_(notes)
-    ]]);
+    var columns = signupColumns_(sheet);
+    var put = function (header, value, format) {
+      var cell = sheet.getRange(row, columns[header]);
+      if (format) cell.setNumberFormat(format);
+      cell.setValue(value);
+    };
+    put('Submitted', new Date(), 'yyyy-mm-dd h:mm am/pm');
+    put('Date', seat.Date, '@');                                   // date and time kept as typed
+    put('Time', seat.Time, '@');
+    put('Location', plainText_(seat.Location));
+    put('Role',     plainText_(seat.Role));
+    put('Name',     plainText_(name));
+    put('Phone',    plainText_(phone));
+    put('Email',    plainText_(email));
+    put('Notes',    plainText_(notes));
     SpreadsheetApp.flush();
 
     // The seat is saved by now, so a failed email never loses a sign-up.
     var emailed = true, status = 'Sent';
     try {
-      sendConfirmation_(seat, name, email, notes);
+      sendConfirmation_(seat, name, phone, email, notes);
     } catch (err) {
       console.error(err);
       emailed = false;
       status  = 'NOT SENT: ' + err.message;
     }
-    sheet.getRange(row, 9).setValue(status);
+    put('Confirmation email', status);
     return { ok: true, emailed: emailed };
   } finally {
     lock.releaseLock();
@@ -235,7 +273,7 @@ function signUp_(req) {
 }
 
 /** Sends the email written in the Email tab, with its {placeholders} filled in. */
-function sendConfirmation_(seat, name, email, notes) {
+function sendConfirmation_(seat, name, phone, email, notes) {
   var settings = {};
   readRows_(EMAIL_SHEET).forEach(function (r) { settings[r.Setting.toLowerCase()] = r.Value; });
 
@@ -249,6 +287,7 @@ function sendConfirmation_(seat, name, email, notes) {
     'date':      day ? Utilities.formatDate(new Date(Date.UTC(+day[1], day[2] - 1, +day[3], 12)), 'UTC', 'EEEE, MMMM d, yyyy') : seat.Date,
     'time':      seat.Time,
     'location':  seat.Location,
+    'phone':     phone,
     'notes':     notes,
     'role info': role ? role['Email paragraph'] : ''
   };

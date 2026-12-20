@@ -60,11 +60,29 @@ only in Script Properties (step 4).
 | Change one role's text | Edit **Roles**: Description shows on the page, Email paragraph goes in that role's email. |
 | Change the password | Edit `PASSWORD` in Script Properties. It applies straight away. |
 
-Email placeholders: `{name}` `{role}` `{date}` `{time}` `{location}` `{notes}`
-`{role info}` (the role's Email paragraph). To include forms, paste links.
+Email placeholders: `{name}` `{role}` `{date}` `{time}` `{location}` `{phone}`
+`{notes}` `{role info}` (the role's Email paragraph). To include forms, paste links.
 
 Don't rename the tabs or column headers; the script uses those names. Past dives
 leave the page by themselves but stay in the Sheet.
+
+## Optional: flag emails that bounce
+
+Google says an email was sent even when the address doesn't exist; the bounce
+notice arrives in the sending Gmail's inbox a little later. `Bounces.gs` looks
+for those notices every 10 minutes. It changes **Confirmation email** to
+"BOUNCED" in Signups and emails the **Replies go to** address with the person's
+name and phone number. The seat stays held.
+
+It needs permission to read that Gmail account. It only searches for bounce
+notices, but Google's permission covers the whole mailbox. Skip it if that
+account holds private mail.
+
+1. In Apps Script, click **+ → Script** next to Files, name it `Bounces`, and
+   paste in all of `Bounces.gs`. Save.
+2. Pick `setupBounceCheck` in the function dropdown, click **Run**, and approve.
+
+There's nothing to redeploy. To turn it off, run `stopBounceCheck`.
 
 ## Updating the script later
 

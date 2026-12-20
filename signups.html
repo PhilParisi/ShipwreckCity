@@ -95,7 +95,7 @@
     .role-form .notes-wrap { grid-column: 1 / -1; }
     .role-form textarea.signup-field { resize: vertical; min-height: 70px; font-family: var(--font-body); }
     .role-form .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
-    .signup-label .optional { text-transform: none; letter-spacing: 0; color: var(--text-faint); }
+    .signup-label .optional { text-transform: none; letter-spacing: 0; color: var(--text-mid); }
     .role-form[hidden] { display: none; }
     @media (max-width: 600px) {
       .cal-day { min-height: 60px; padding: 4px 2px; }
@@ -201,11 +201,11 @@
 <script>
   // Talks to one Google Apps Script (URL in js/signups-config.js). Requests:
   //   { action: 'list',   password }
-  //   { action: 'signup', password, date, time, location, role, name, email }
+  //   { action: 'signup', password, date, time, location, role, name, phone, email, notes }
   // Replies (always HTTP 200, JSON): { ok: true, ... } or { ok: false, error: '<code>' }.
   // The list reply is { seats, taken, roles }: the Seats and Roles table rows as
   // the Sheet shows them, and one { date, time, role, name } per seat taken, in
-  // sign-up order (names only: emails and notes never reach this page).
+  // sign-up order (names only: phones, emails and notes never reach this page).
   // Full contract: tools/google-signups/Code.gs (doPost).
 
   document.getElementById('nav-mount').innerHTML    = buildNav('');
@@ -216,6 +216,8 @@
     not_configured: "Sign-ups aren't set up yet. Please contact phil@shipwreckcity.org.",
     locked:         'Too many wrong passwords. Please wait 10 minutes and try again.',
     bad_name:       'Please enter your name.',
+    bad_phone:      'Please enter a valid phone number with area code. Outside the US and Canada, start with + and the country code.',
+    email_mismatch: "Those two email addresses don't match. Please check them.",
     bad_email:      'Please enter a valid email address.',
     full:           'Sorry, that role just filled up. The list below is up to date.',
     no_slot:        'That role is no longer available. The list below is up to date.',
@@ -558,6 +560,24 @@
     return item;
   }
 
+  // A 10-digit US/Canada number (a leading 1 is fine), or + and a country code.
+  // The script checks the same thing: cleanPhone_ in tools/google-signups/Code.gs.
+  function validPhone(text) {
+    const t = text.trim(), digits = t.replace(/\D/g, '');
+    if (!/^\+?[\d\s().\-]+$/.test(t)) return false;
+    if (/^1?[2-9]\d{2}[2-9]\d{6}$/.test(digits)) return true;
+    return /^\+[2-9]/.test(t) && digits.length >= 8 && digits.length <= 15;
+  }
+
+  // What the notes box asks for, by role name in the Sheet (lowercase here).
+  // Any other role gets a plain "Notes (optional)". The box is never required.
+  const NOTES_PROMPTS = {
+    'scuba diver':  ['Diver Notes',   'request a dive buddy, gear you can bring, health limits, etc.'],
+    'boat captain': ['Skipper Notes', 'which boat are you operating, etc.'],
+    'boat skipper': ['Skipper Notes', 'which boat are you operating, etc.'],
+    'boat':         ['Boat Notes',    'type, length, max passengers including you, etc.'],
+  };
+
   function signupForm(dive, r, onCancel) {
     const form = el('form', 'role-form');
     form.hidden = true;
@@ -573,12 +593,15 @@
       form.appendChild(wrap);
       return input;
     };
-    const name  = field('Your Name', 'text', 'name', 80);
+    const name  = field('First and Last Name', 'text', 'name', 80);
+    const phone = field('Phone', 'tel', 'tel', 30);
     const email = field('Email', 'email', 'email', 120);
+    const email2 = field('Confirm Email', 'email', 'off', 120);
 
     const notesWrap = el('label', 'notes-wrap');
-    const notesLabel = el('span', 'signup-label', 'Notes ');
-    notesLabel.appendChild(el('span', 'optional', '(optional)'));
+    const [notesTitle, notesHint] = NOTES_PROMPTS[roleKey(r.role)] || ['Notes', 'optional'];
+    const notesLabel = el('span', 'signup-label', notesTitle + ' ');
+    notesLabel.appendChild(el('span', 'optional', `(${notesHint})`));
     notesWrap.appendChild(notesLabel);
     const notes = el('textarea', 'signup-field');
     notes.rows = 2;
@@ -602,7 +625,9 @@
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!name.value.trim())                              { showMsg('error', errorText('bad_name'));  return; }
+      if (!validPhone(phone.value))                        { showMsg('error', errorText('bad_phone')); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { showMsg('error', errorText('bad_email')); return; }
+      if (email2.value.trim().toLowerCase() !== email.value.trim().toLowerCase()) { showMsg('error', errorText('email_mismatch')); return; }
 
       btn.disabled = cancel.disabled = true;
       btn.textContent = 'Submitting…';
@@ -613,6 +638,7 @@
         location: r.raw.location,
         role:     r.raw.role,
         name:     name.value.trim(),
+        phone:    phone.value.trim(),
         email:    email.value.trim(),
         notes:    notes.value.trim(),
       });
@@ -628,7 +654,9 @@
           showMsg('success', `You're locked in as ${r.role} on ${prettyDate(dive.day)}. ` +
             (DEMO ? `(Demo: in the real version, a confirmation email would go to ${email.value.trim()}.)`
                   : `More details are provided in the confirmation email on its way to ${email.value.trim()}. ` +
-                    'This very likely went to your spam/junk folder, so please check there!'));
+                    'This very likely went to your spam/junk folder, so please check there! ' +
+                    'If your email is incorrect, you will not receive an email and your registration is invalid -- ' +
+                    'please reach out to phil@shipwreckcity.org to remedy this.'));
         }
         await refresh();
       } else {
