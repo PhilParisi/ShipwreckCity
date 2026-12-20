@@ -620,11 +620,16 @@
       btn.textContent = 'Submit';
 
       if (data.ok) {
-        showMsg('success', `You're locked in as ${r.role} on ${prettyDate(dive.day)}. ` +
-                           (DEMO ? `(Demo: in the real version, a confirmation email would go to ${email.value.trim()}.)`
-                          : data.emailed === false
-                                 ? "Your spot is saved, but we couldn't send your confirmation email. Please contact phil@shipwreckcity.org."
-                                 : `A confirmation email is on its way to ${email.value.trim()}.`));
+        if (data.emailed === false) {
+          // The script keeps the row (marked NOT SENT in the Signups tab), so the seat stays held.
+          showMsg('error', "We couldn't send your confirmation email. Please email phil@shipwreckcity.org to remedy the situation. " +
+                           'You have not been confirmed for your role.');
+        } else {
+          showMsg('success', `You're locked in as ${r.role} on ${prettyDate(dive.day)}. ` +
+            (DEMO ? `(Demo: in the real version, a confirmation email would go to ${email.value.trim()}.)`
+                  : `More details are provided in the confirmation email on its way to ${email.value.trim()}. ` +
+                    'This very likely went to your spam/junk folder, so please check there!'));
+        }
         await refresh();
       } else {
         showMsg('error', errorText(data.error));
