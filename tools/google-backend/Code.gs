@@ -4,7 +4,7 @@
  * Runs attached to a private Google Sheet and answers the team hub (hub.html):
  * the editable task list, bulletin board and dive site ideas (Tasks, Ideas,
  * Dive Site Ideas and Changes tabs). See SETUP.md in this folder.
- * (Dive sign-ups moved to Microsoft 365 in Dec 2026: tools/ms365-signups/.)
+ * (Dive sign-ups have their own Sheet and script: tools/google-signups/.)
  *
  * No secrets are in this file. This repo is public, so they live in Apps
  * Script's private Script Properties:

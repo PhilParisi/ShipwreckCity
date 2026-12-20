@@ -7,8 +7,8 @@ Site Ideas.
 The hub stores nothing itself. Everything lives in the Sheet, and the script
 (`Code.gs`) answers the hub.
 
-Dive sign-ups used to live here too. They moved to Microsoft 365 in December
-2026 (`/signups`, see `tools/ms365-signups/SETUP.md`). To remove the old
+Dive sign-ups used to live here too. They now have their own Sheet and
+script (`/signups`, see `tools/google-signups/SETUP.md`). To remove the old
 sign-up code from a live script, see "Removing the old dive sign-up" below.
 
 **Never put a password or key in this repo.** It's public. They go only in

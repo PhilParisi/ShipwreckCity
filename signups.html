@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dive Sign-Ups — Shipwreck City</title>
   <!-- Private page: shared by link only. Keep it out of search, the nav, and the sitemap.
-       It holds no schedule, names, or password. Those live in the team's Excel
-       workbook, reached through a Power Automate flow that only answers with the
-       right password. See tools/ms365-signups/SETUP.md. -->
+       It holds no schedule, names, or password. Those live in a private
+       Google Sheet, reached through a script that only answers with the right
+       password. See tools/google-signups/SETUP.md. -->
   <meta name="robots" content="noindex, nofollow">
   <link rel="icon" type="image/png" href="img/thumbnails/favicon_master.png">
   <link rel="apple-touch-icon" href="img/thumbnails/favicon_master.png">
@@ -25,9 +25,9 @@
       width: 100%; box-sizing: border-box; padding: 12px 14px;
       font-family: var(--font-body); font-size: 16px;
       background: var(--bg-deep); color: var(--text-primary);
-      border: 1px solid var(--border-mid);
+      border: 1px solid #fff;
     }
-    .signup-field:focus { outline: 1px solid var(--accent); border-color: var(--accent); }
+    .signup-field:focus { outline: 2px solid var(--accent); }
     .signup-label {
       display: block; font-family: var(--font-body); font-size: 15px; letter-spacing: 2px;
       text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px;
@@ -52,6 +52,26 @@
     #gate-form { display: flex; flex-direction: column; gap: 14px; max-width: 420px; }
     #gate-msg { margin-top: 14px; }
 
+    .cal { margin-bottom: 32px; }
+    .cal:empty { display: none; }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .cal-title { font-family: var(--font-display); font-size: 28px; letter-spacing: 1px; color: var(--text-primary); text-align: center; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 1px; background: var(--border-mid); border: 1px solid var(--border-mid); }
+    .cal-dow { background: var(--bg-deep); padding: 8px 4px; text-align: center; font-family: var(--font-body); font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-mid); }
+    .cal-day { background: var(--bg-card); min-height: 84px; padding: 6px; }
+    .cal-day.blank { background: var(--bg-deep); }
+    .cal-num { font-family: var(--font-body); font-size: 14px; color: var(--text-mid); }
+    .cal-day.today .cal-num { color: var(--accent); font-weight: bold; }
+    .cal-dive {
+      display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 6px 4px; border: 0; cursor: pointer;
+      font-family: var(--font-body); font-size: 14px; line-height: 1.25; text-align: center; color: #10181c;
+    }
+    .cal-dive:hover, .cal-dive:focus-visible { outline: 2px solid #fff; }
+    .cal-dive.green  { background: #6fcf83; }
+    .cal-dive.yellow { background: #f2cf4a; }
+    .cal-dive.red    { background: #f08276; }
+    .dive-card { scroll-margin-top: 90px; }
+
     .dive-card { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 24px 28px; margin-bottom: 24px; }
     .dive-date { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; color: var(--text-primary); line-height: 1.15; }
     .dive-when { font-family: var(--font-body); font-size: 15px; letter-spacing: 1px; color: var(--accent); margin-top: 4px; }
@@ -68,16 +88,20 @@
     .slot { border-left: 2px solid var(--border-mid); padding: 8px 0 8px 14px; margin-bottom: 6px; }
     .slot.taken { border-left-color: var(--accent); }
     .slot-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; min-height: 38px; }
-    .slot-label { font-family: var(--font-body); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-faint); margin-right: 12px; }
+    .slot-label { font-family: var(--font-body); font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-primary); margin-right: 12px; }
     .slot-name { font-family: var(--font-serif); font-size: 17px; color: var(--text-primary); }
     .slot-open { font-family: var(--font-serif); font-size: 16px; font-style: italic; color: var(--text-muted); }
     .role-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; margin-top: 14px; }
     .role-form .notes-wrap { grid-column: 1 / -1; }
     .role-form textarea.signup-field { resize: vertical; min-height: 70px; font-family: var(--font-body); }
-    .role-form .signup-btn { justify-self: start; }
+    .role-form .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
     .signup-label .optional { text-transform: none; letter-spacing: 0; color: var(--text-faint); }
     .role-form[hidden] { display: none; }
     @media (max-width: 600px) {
+      .cal-day { min-height: 60px; padding: 4px 2px; }
+      .cal-dive .words { display: none; }
+      .cal-title { font-size: 22px; }
+      .cal-head .signup-btn { padding: 8px 12px; }
       .dive-card { padding: 20px; }
       .role-form { grid-template-columns: 1fr; }
     }
@@ -116,7 +140,7 @@
 
 <section class="section container signup-wrap">
 
-  <!-- Shown only in demo mode (no flow URL in js/signups-config.js) -->
+  <!-- Shown only in demo mode (no URL in js/signups-config.js) -->
   <div class="demo-banner" id="demo-banner" role="note" hidden>
     <strong>Demo only</strong>
     This page is a preview of what we're building. The sign-up workflow isn't set up yet:
@@ -143,6 +167,7 @@
       You'll get an email with the details and anything we need from you. Need to cancel or change?
       Email <a href="mailto:phil@shipwreckcity.org" style="color:var(--accent);">phil@shipwreckcity.org</a>.
     </p>
+    <div class="cal" id="calendar"></div>
     <div class="signup-msg" id="schedule-msg" role="status"></div>
     <div id="dives"></div>
   </div>
@@ -174,14 +199,14 @@
 <script src="js/site.js"></script>
 <script src="js/signups-config.js"></script>
 <script>
-  // Talks to one Power Automate flow (URL in js/signups-config.js). Requests:
+  // Talks to one Google Apps Script (URL in js/signups-config.js). Requests:
   //   { action: 'list',   password }
   //   { action: 'signup', password, date, time, location, role, name, email }
   // Replies (always HTTP 200, JSON): { ok: true, ... } or { ok: false, error: '<code>' }.
   // The list reply is { seats, taken, roles }: the Seats and Roles table rows as
-  // Excel returns them, and one { date, time, role, name } per seat taken, in
+  // the Sheet shows them, and one { date, time, role, name } per seat taken, in
   // sign-up order (names only: emails and notes never reach this page).
-  // Full contract: tools/ms365-signups/SETUP.md.
+  // Full contract: tools/google-signups/Code.gs (doPost).
 
   document.getElementById('nav-mount').innerHTML    = buildNav('');
   document.getElementById('footer-mount').innerHTML = buildFooter();
@@ -189,6 +214,7 @@
   const ERRORS = {
     wrong_password: "That password isn't right. Please check it and try again.",
     not_configured: "Sign-ups aren't set up yet. Please contact phil@shipwreckcity.org.",
+    locked:         'Too many wrong passwords. Please wait 10 minutes and try again.',
     bad_name:       'Please enter your name.',
     bad_email:      'Please enter a valid email address.',
     full:           'Sorry, that role just filled up. The list below is up to date.',
@@ -202,8 +228,8 @@
   // Kept in memory only, so closing or reloading the page asks for it again.
   let password = '';
 
-  // text/plain keeps this a "simple" request: no CORS preflight for the flow
-  // to answer. The flow parses the body as JSON itself.
+  // text/plain keeps this a "simple" request: no CORS preflight, which
+  // Apps Script can't answer. The script parses the body as JSON itself.
   async function callApi(payload) {
     if (DEMO) return demoApi(payload);
     try {
@@ -219,7 +245,7 @@
   }
 
   // ── Demo mode ─────────────────────────────────────────────────────────────
-  // While js/signups-config.js has no flow URL, the page runs on made-up dives
+  // While js/signups-config.js has no URL, the page runs on made-up dives
   // kept in memory: any password works, nothing is saved or emailed. Setting
   // the URL turns all of this off.
   const DEMO = !SIGNUPS_API_URL;
@@ -290,21 +316,38 @@
     renderDives(data);
   });
 
-  async function refresh() {
+  // Reloads the list from the workbook. A background check leaves the page alone
+  // while a sign-up form is open (redrawing would erase what's been typed) and
+  // when nothing has changed.
+  let refreshCount = 0, shownData = '';
+  const formOpen = () => !!document.querySelector('.role-form:not([hidden])');
+  async function refresh(background) {
+    if (background && formOpen()) return;
+    const mine = ++refreshCount;
     const data = await callApi({ action: 'list' });
-    if (data.ok) renderDives(data);
+    if (!data.ok || mine !== refreshCount) return;                 // failed, or a newer one is on its way
+    if (background && (formOpen() || JSON.stringify(data) === shownData)) return;
+    renderDives(data);
   }
 
-  // ── Turning the flow's rows into dives ────────────────────────────────────
+  // Picks up Sheet edits and other people's sign-ups: every 2 minutes while the
+  // page is on screen, and on coming back to it.
+  const REFRESH_MS = 2 * 60 * 1000;
+  function backgroundRefresh() {
+    if (!document.hidden && !document.getElementById('schedule').hidden) refresh(true);
+  }
+  setInterval(backgroundRefresh, REFRESH_MS);
+  document.addEventListener('visibilitychange', backgroundRefresh);
+
+  // ── Turning the Sheet's rows into dives ────────────────────────────────────
   const clean = v => (v === null || v === undefined ? '' : String(v).trim());
   // A column's value from a row, whether the flow sent it straight from Excel
   // ("Date", "Role") or reshaped ("date", "role").
   const col = (row, name) => clean(row[name] ?? row[name.toLowerCase()]);
   const roleKey = r => clean(r).toLowerCase();
 
-  // Excel dates arrive as ISO text ("2027-03-13T00:00:00.000Z") when the flow's
-  // List rows uses ISO 8601, or as a serial number (46459) if it doesn't. Both
-  // become "2027-03-13". Anything else is passed through as typed.
+  // The script sends dates as "2027-03-13". ISO times and spreadsheet serial
+  // numbers (46459) are accepted too; anything else is passed through as typed.
   function dayKey(raw) {
     const v = clean(raw);
     if (/^\d{4}-\d{2}-\d{2}/.test(v)) return v.slice(0, 10);
@@ -356,7 +399,7 @@
         raw: { date: col(s, 'Date'), time, location, role },       // sent back as-is on sign-up
       });
     });
-    return dives.sort((a, b) => a.day.localeCompare(b.day));        // same day: as listed in Excel
+    return dives.sort((a, b) => a.day.localeCompare(b.day));        // same day: as listed in the Sheet
   }
 
   // ── Drawing ───────────────────────────────────────────────────────────────
@@ -370,9 +413,11 @@
   }
 
   function renderDives(data) {
+    shownData = JSON.stringify(data);
     const list = document.getElementById('dives');
     list.textContent = '';
     const dives = buildDives(data);
+    renderCalendar(dives);
     if (!dives.length) {
       list.appendChild(el('p', 'signup-intro', 'No upcoming dives are posted yet. Check back soon.'));
       return;
@@ -380,8 +425,81 @@
     dives.forEach(dive => list.appendChild(diveCard(dive)));
   }
 
+  // ── Calendar ──────────────────────────────────────────────────────────────
+  // One month at a time, from this month to the last month with a dive. Each
+  // dive shows its filled seats: green under half, yellow from half, red full.
+  let calMonth = '';                                               // "2027-03"; kept across refreshes
+
+  function shiftMonth(month, by) {
+    const [y, m] = month.split('-').map(Number);
+    const d = new Date(y, m - 1 + by, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function renderCalendar(dives) {
+    const cal = document.getElementById('calendar');
+    cal.textContent = '';
+    const dated = dives.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.day));
+    if (!dated.length) return;
+    const first = todayKey().slice(0, 7), last = dated[dated.length - 1].day.slice(0, 7);
+    if (!calMonth) calMonth = dated[0].day.slice(0, 7);
+    if (calMonth < first) calMonth = first;
+    if (calMonth > last)  calMonth = last;
+
+    const [y, m] = calMonth.split('-').map(Number);
+    const head = el('div', 'cal-head');
+    const navButton = (text, label, by, off) => {
+      const b = el('button', 'signup-btn small', text);
+      b.type = 'button';
+      b.setAttribute('aria-label', label);
+      b.disabled = off;
+      b.addEventListener('click', () => {
+        calMonth = shiftMonth(calMonth, by);
+        renderCalendar(dives);
+        const again = cal.querySelector(`[aria-label="${label}"]`);
+        if (!again.disabled) again.focus();
+      });
+      return b;
+    };
+    const title = el('div', 'cal-title',
+      new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+    title.setAttribute('aria-live', 'polite');
+    head.append(navButton('←', 'Previous month', -1, calMonth <= first), title,
+                navButton('→', 'Next month', 1, calMonth >= last));
+    cal.appendChild(head);
+
+    const grid = el('div', 'cal-grid');
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].forEach(d => grid.appendChild(el('div', 'cal-dow', d)));
+    const blanks = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+    const cells = Math.ceil((blanks + days) / 7) * 7;
+    for (let i = 0; i < cells; i++) {
+      const n = i - blanks + 1;
+      if (n < 1 || n > days) { grid.appendChild(el('div', 'cal-day blank')); continue; }
+      const key = `${calMonth}-${String(n).padStart(2, '0')}`;
+      const cell = el('div', 'cal-day' + (key === todayKey() ? ' today' : ''));
+      cell.appendChild(el('div', 'cal-num', String(n)));
+      dated.filter(d => d.day === key).forEach(d => cell.appendChild(calendarDive(d)));
+      grid.appendChild(cell);
+    }
+    cal.appendChild(grid);
+  }
+
+  function calendarDive(dive) {
+    const total  = dive.roles.reduce((sum, r) => sum + r.seats, 0);
+    const filled = dive.roles.reduce((sum, r) => sum + r.seats - r.open, 0);
+    const colour = filled >= total ? 'red' : filled * 2 >= total ? 'yellow' : 'green';
+    const chip = el('button', 'cal-dive ' + colour, `${filled}/${total}`);
+    chip.type = 'button';
+    chip.appendChild(el('span', 'words', ' slots filled'));
+    chip.setAttribute('aria-label',
+      `${prettyDate(dive.day)}${dive.time ? ', ' + dive.time : ''}: ${filled}/${total} slots filled. Go to this dive`);
+    chip.addEventListener('click', () => dive.card.scrollIntoView({ block: 'start', behavior: 'smooth' }));
+    return chip;
+  }
+
   function diveCard(dive) {
     const card = el('div', 'dive-card');
+    dive.card = card;                                              // the calendar scrolls to it
     card.appendChild(el('div', 'dive-date', prettyDate(dive.day)));
     const when = [dive.time, dive.location].filter(Boolean).join(' · ');
     if (when) card.appendChild(el('div', 'dive-when', when));
@@ -419,8 +537,12 @@
         left.appendChild(el('span', 'slot-name', r.names[i] || 'Taken'));
       } else {
         left.appendChild(el('span', 'slot-open', 'Open'));
-        const form = signupForm(dive, r);
         const open = el('button', 'signup-btn small', 'Sign Up →');
+        const form = signupForm(dive, r, () => {
+          form.hidden = true;
+          open.hidden = false;
+          open.focus();
+        });
         open.type = 'button';
         open.addEventListener('click', () => {
           form.hidden = false;
@@ -436,7 +558,7 @@
     return item;
   }
 
-  function signupForm(dive, r) {
+  function signupForm(dive, r, onCancel) {
     const form = el('form', 'role-form');
     form.hidden = true;
     const field = (labelText, type, autocomplete, maxLength) => {
@@ -466,14 +588,23 @@
 
     const btn = el('button', 'signup-btn', 'Submit');
     btn.type = 'submit';
-    form.appendChild(btn);
+    const cancel = el('button', 'signup-btn', 'Cancel');
+    cancel.type = 'button';
+    cancel.addEventListener('click', () => {
+      form.reset();
+      document.getElementById('schedule-msg').textContent = '';
+      onCancel();
+    });
+    const actions = el('div', 'form-actions');
+    actions.append(btn, cancel);
+    form.appendChild(actions);
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!name.value.trim())                              { showMsg('error', errorText('bad_name'));  return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { showMsg('error', errorText('bad_email')); return; }
 
-      btn.disabled = true;
+      btn.disabled = cancel.disabled = true;
       btn.textContent = 'Submitting…';
       const data = await callApi({
         action:   'signup',
@@ -485,12 +616,14 @@
         email:    email.value.trim(),
         notes:    notes.value.trim(),
       });
-      btn.disabled = false;
+      btn.disabled = cancel.disabled = false;
       btn.textContent = 'Submit';
 
       if (data.ok) {
         showMsg('success', `You're locked in as ${r.role} on ${prettyDate(dive.day)}. ` +
                            (DEMO ? `(Demo: in the real version, a confirmation email would go to ${email.value.trim()}.)`
+                          : data.emailed === false
+                                 ? "Your spot is saved, but we couldn't send your confirmation email. Please contact phil@shipwreckcity.org."
                                  : `A confirmation email is on its way to ${email.value.trim()}.`));
         await refresh();
       } else {
