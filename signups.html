@@ -88,6 +88,7 @@
     .role-name { font-family: var(--font-display); font-size: 22px; letter-spacing: 1px; color: var(--text-primary); }
     .role-count { font-family: var(--font-body); font-size: 14px; letter-spacing: 1px; color: var(--accent); margin-left: 10px; }
     .role-count.full { color: var(--text-faint); }
+    .role-taker { margin-left: 12px; }
     .role-desc { font-family: var(--font-serif); font-size: 15px; line-height: 1.7; color: var(--text-mid); margin-top: 4px; }
     .slot-list { list-style: none; margin: 12px 0 0; padding: 0; }
     .slot { border-left: 2px solid var(--border-mid); padding: 8px 0 8px 14px; margin-bottom: 6px; }
@@ -576,20 +577,30 @@
     const title = el('div');
     title.appendChild(el('span', 'role-name', r.role));
     const full = r.open === 0;
-    title.appendChild(el('span', 'role-count' + (full ? ' full' : ''),
-      full ? 'Full'
-           : r.seats === 1 ? 'Open' : `${r.open} of ${r.seats} open`));
+    const single = r.seats === 1;
+    if (single && full) {
+      title.appendChild(el('span', 'slot-name role-taker', r.names[0] || 'Taken'));
+    } else {
+      title.appendChild(el('span', 'role-count' + (full ? ' full' : ''),
+        full ? 'Full' : single ? 'Open' : `${r.open} of ${r.seats} open`));
+    }
     head.appendChild(title);
     item.appendChild(head);
     if (r.description) item.appendChild(el('div', 'role-desc', r.description));
 
-    // One line per seat: who has it, or an open slot with its own Sign Up.
+    // A one-seat role is a single line: its Sign Up sits beside the role name.
+    if (single) {
+      if (!full) signUpButton(dive, r, head, item);
+      return item;
+    }
+
+    // Several seats: one line per seat, with who has it or its own Sign Up.
     const slots = el('ol', 'slot-list');
     for (let i = 0; i < r.seats; i++) {
       const slot = el('li', 'slot');
       const slotHead = el('div', 'slot-head');
       const left = el('div');
-      if (r.seats > 1) left.appendChild(el('span', 'slot-label', `${r.role} ${i + 1}`));
+      left.appendChild(el('span', 'slot-label', `${r.role} ${i + 1}`));
       slotHead.appendChild(left);
       slot.appendChild(slotHead);
       if (i < r.names.length) {
@@ -597,26 +608,32 @@
         left.appendChild(el('span', 'slot-name', r.names[i] || 'Taken'));
       } else {
         left.appendChild(el('span', 'slot-open', 'Open'));
-        const open = el('button', 'signup-btn small', 'Sign Up →');
-        const form = signupForm(dive, r, () => {
-          form.hidden = true;
-          open.hidden = false;
-          open.focus();
-        });
-        open.type = 'button';
-        open.addEventListener('click', () => {
-          form.hidden = false;
-          open.hidden = true;
-          form.querySelector('input').focus();
-        });
-        slotHead.appendChild(open);
-        slot.appendChild(form);
+        signUpButton(dive, r, slotHead, slot);
       }
       slots.appendChild(slot);
     }
     item.appendChild(slots);
     return item;
   }
+
+  // A "Sign Up →" button in buttonRow that opens the sign-up form at the end of formHome.
+  function signUpButton(dive, r, buttonRow, formHome) {
+    const open = el('button', 'signup-btn small', 'Sign Up →');
+    const form = signupForm(dive, r, () => {
+      form.hidden = true;
+      open.hidden = false;
+      open.focus();
+    });
+    open.type = 'button';
+    open.addEventListener('click', () => {
+      form.hidden = false;
+      open.hidden = true;
+      form.querySelector('input').focus();
+    });
+    buttonRow.appendChild(open);
+    formHome.appendChild(form);
+  }
+
 
   // A 10-digit US/Canada number (a leading 1 is fine), or + and a country code.
   // The script checks the same thing: cleanPhone_ in tools/google-signups/Code.gs.
