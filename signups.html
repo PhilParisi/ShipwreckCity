@@ -70,10 +70,15 @@
     .cal-dive.green  { background: #6fcf83; }
     .cal-dive.yellow { background: #f2cf4a; }
     .cal-dive.red    { background: #f08276; }
-    .dive-card { scroll-margin-top: 90px; }
+    .dive-card, .cal { scroll-margin-top: 90px; }
+    .cal-title:focus { outline: none; }
+    .month-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+    .month-nav .signup-btn:disabled { visibility: hidden; }
 
     .dive-card { background: var(--bg-card); border: 1px solid var(--border-mid); padding: 24px 28px; margin-bottom: 24px; }
     .dive-date { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; color: var(--text-primary); line-height: 1.15; }
+    .dive-title { font-family: var(--font-display); font-size: 30px; letter-spacing: 1px; color: var(--text-primary); line-height: 1.15; }
+    .dive-title + .dive-date { font-size: 22px; color: var(--text-mid); margin-top: 2px; }
     .dive-when { font-family: var(--font-body); font-size: 15px; letter-spacing: 1px; color: var(--accent); margin-top: 4px; }
 
     .role-list { list-style: none; margin: 18px 0 0; padding: 0; }
@@ -394,9 +399,10 @@
       const time = col(s, 'Time'), location = col(s, 'Location');
       const diveKey = day + '|' + time;
       if (!byKey[diveKey]) {
-        byKey[diveKey] = { day, time, location, roles: [] };
+        byKey[diveKey] = { day, time, location, title: '', roles: [] };
         dives.push(byKey[diveKey]);
       }
+      if (!byKey[diveKey].title) byKey[diveKey].title = col(s, 'Title');   // first one filled in wins
       const seats = Math.max(1, parseInt(col(s, 'Seats'), 10) || 1); // blank = 1 seat
       const names = takenNames[[day, time, roleKey(role)].join('|')] || [];
       byKey[diveKey].roles.push({
@@ -422,13 +428,51 @@
     shownData = JSON.stringify(data);
     const list = document.getElementById('dives');
     list.textContent = '';
-    const dives = buildDives(data);
-    renderCalendar(dives);
-    if (!dives.length) {
+    shownDives = buildDives(data);
+    if (!shownDives.length) {
+      document.getElementById('calendar').textContent = '';
       list.appendChild(el('p', 'signup-intro', 'No upcoming dives are posted yet. Check back soon.'));
       return;
     }
-    dives.forEach(dive => list.appendChild(diveCard(dive)));
+    showMonth();
+  }
+
+  // Draws the calendar and, below it, only that month's dives, then month
+  // buttons at the bottom. Dives without a readable date show in every month.
+  let shownDives = [];
+  function showMonth(focusLabel) {
+    const bounds = monthBounds(shownDives);
+    renderCalendar(shownDives, bounds);
+    const list = document.getElementById('dives');
+    list.textContent = '';
+    const inMonth = shownDives.filter(d => !isDay(d.day) || !bounds || d.day.startsWith(calMonth));
+    if (!inMonth.length) list.appendChild(el('p', 'signup-intro', 'No dives this month.'));
+    inMonth.forEach(dive => list.appendChild(diveCard(dive)));
+    if (bounds && bounds.first < bounds.last) list.appendChild(monthButtons(bounds));
+    if (focusLabel) {
+      const again = document.querySelector(`#calendar [aria-label="${focusLabel}"]`);
+      (again && !again.disabled ? again : document.getElementById('cal-title')).focus();
+    }
+  }
+
+  function monthButtons(bounds) {
+    const nav = el('div', 'month-nav');
+    const button = (text, by, off) => {
+      const b = el('button', 'signup-btn', text);
+      b.type = 'button';
+      b.disabled = off;
+      b.addEventListener('click', () => {
+        calMonth = shiftMonth(calMonth, by);
+        showMonth();
+        const cal = document.getElementById('calendar');
+        cal.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        document.getElementById('cal-title').focus({ preventScroll: true });
+      });
+      return b;
+    };
+    nav.append(button('← Previous month', -1, calMonth <= bounds.first),
+               button('Next month →', 1, calMonth >= bounds.last));
+    return nav;
   }
 
   // ── Calendar ──────────────────────────────────────────────────────────────
@@ -442,15 +486,26 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  function renderCalendar(dives) {
-    const cal = document.getElementById('calendar');
-    cal.textContent = '';
-    const dated = dives.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d.day));
-    if (!dated.length) return;
+  const isDay = day => /^\d{4}-\d{2}-\d{2}$/.test(day);
+
+  // The months you can move between (this month to the last dive's month), with
+  // calMonth kept inside them. Null if no dive has a readable date.
+  function monthBounds(dives) {
+    const dated = dives.filter(d => isDay(d.day));
+    if (!dated.length) return null;
     const first = todayKey().slice(0, 7), last = dated[dated.length - 1].day.slice(0, 7);
     if (!calMonth) calMonth = dated[0].day.slice(0, 7);
     if (calMonth < first) calMonth = first;
     if (calMonth > last)  calMonth = last;
+    return { first, last };
+  }
+
+  function renderCalendar(dives, bounds) {
+    const cal = document.getElementById('calendar');
+    cal.textContent = '';
+    if (!bounds) return;
+    const { first, last } = bounds;
+    const dated = dives.filter(d => isDay(d.day));
 
     const [y, m] = calMonth.split('-').map(Number);
     const head = el('div', 'cal-head');
@@ -461,14 +516,14 @@
       b.disabled = off;
       b.addEventListener('click', () => {
         calMonth = shiftMonth(calMonth, by);
-        renderCalendar(dives);
-        const again = cal.querySelector(`[aria-label="${label}"]`);
-        if (!again.disabled) again.focus();
+        showMonth(label);
       });
       return b;
     };
     const title = el('div', 'cal-title',
       new Date(y, m - 1, 1).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }));
+    title.id = 'cal-title';
+    title.tabIndex = -1;                                           // the bottom buttons move focus here
     title.setAttribute('aria-live', 'polite');
     head.append(navButton('←', 'Previous month', -1, calMonth <= first), title,
                 navButton('→', 'Next month', 1, calMonth >= last));
@@ -498,7 +553,8 @@
     chip.type = 'button';
     chip.appendChild(el('span', 'words', ' slots filled'));
     chip.setAttribute('aria-label',
-      `${prettyDate(dive.day)}${dive.time ? ', ' + dive.time : ''}: ${filled}/${total} slots filled. Go to this dive`);
+      `${dive.title ? dive.title + ', ' : ''}${prettyDate(dive.day)}${dive.time ? ', ' + dive.time : ''}: ${filled}/${total} slots filled. Go to this dive`);
+    if (dive.title) chip.title = dive.title;                       // shows on hover
     chip.addEventListener('click', () => dive.card.scrollIntoView({ block: 'start', behavior: 'smooth' }));
     return chip;
   }
@@ -506,6 +562,7 @@
   function diveCard(dive) {
     const card = el('div', 'dive-card');
     dive.card = card;                                              // the calendar scrolls to it
+    if (dive.title) card.appendChild(el('div', 'dive-title', dive.title));
     card.appendChild(el('div', 'dive-date', prettyDate(dive.day)));
     const when = [dive.time, dive.location].filter(Boolean).join(' · ');
     if (when) card.appendChild(el('div', 'dive-when', when));

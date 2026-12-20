@@ -19,7 +19,7 @@ var SIGNUPS_SHEET = 'Signups';
 var ROLES_SHEET   = 'Roles';
 var EMAIL_SHEET   = 'Email';
 
-var SEATS_HEADERS   = ['Date', 'Time', 'Location', 'Role', 'Seats'];
+var SEATS_HEADERS   = ['Date', 'Time', 'Location', 'Role', 'Seats', 'Title'];
 var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Diver Cert #', 'DAN Insurance #', 'Notes', 'Confirmation email'];
 var ROLES_HEADERS   = ['Role', 'Description', 'Email paragraph'];
 var EMAIL_HEADERS   = ['Setting', 'Value'];
@@ -40,11 +40,11 @@ function setup() {
   ss.setSpreadsheetTimeZone('America/Los_Angeles');
 
   var seats = ensureSheet_(ss, SEATS_SHEET, SEATS_HEADERS, [
-    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Boat Captain', 1],
-    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Boat', 1],
-    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Scuba Diver', 4],
-    ['2027-03-13', '9:00 AM', 'South Lake Union', 'ROV Pilot', 1]
-  ], ['yyyy-mm-dd', '@', null, null, null]);
+    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Boat Captain', 1, 'Example dive'],
+    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Boat', 1, ''],
+    ['2027-03-13', '9:00 AM', 'South Lake Union', 'Scuba Diver', 4, ''],
+    ['2027-03-13', '9:00 AM', 'South Lake Union', 'ROV Pilot', 1, '']
+  ], ['yyyy-mm-dd', '@', null, null, null, null]);
   ensureSheet_(ss, SIGNUPS_SHEET, SIGNUPS_HEADERS, [], []);
   ensureSheet_(ss, ROLES_SHEET, ROLES_HEADERS, [
     ['Boat Captain', 'Skippers the boat for the day.', 'As boat captain, please reply with your boating experience and any certifications.'],
@@ -86,7 +86,7 @@ function ensureSheet_(ss, name, headers, rows, columnFormats) {
  *   { action: 'signup', password, date, time, location, role, name, phone, email, certification, danInsurance, notes }
  *   (certification and danInsurance are only asked of scuba divers, and may be empty)
  * Replies are JSON: { ok: true, ... } or { ok: false, error: '<code>' }.
- *   list:    { ok, seats: [{ Date, Time, Location, Role, Seats }],
+ *   list:    { ok, seats: [{ Date, Time, Location, Role, Seats, Title }],
  *              taken: [{ date, time, role, name }], roles: [{ Role, Description }] }
  *   signup:  { ok, emailed }
  */
@@ -162,7 +162,7 @@ function list_() {
   return {
     ok: true,
     seats: readSeats_().map(function (r) {
-      return { Date: r.Date, Time: r.Time, Location: r.Location, Role: r.Role, Seats: r.Seats };
+      return { Date: r.Date, Time: r.Time, Location: r.Location, Role: r.Role, Seats: r.Seats, Title: r.Title || '' };
     }),
     taken: readSignups_().map(function (r) {
       return { date: r.Date, time: r.Time, role: r.Role, name: r.Name };
@@ -238,8 +238,13 @@ function signUp_(req) {
   try {
     var key  = slotKey_(req.date, req.time, req.role);
     var same = function (r) { return slotKey_(r.Date, r.Time, r.Role) === key; };
-    var seat = readSeats_().filter(same)[0];
+    var seats = readSeats_();
+    var seat  = seats.filter(same)[0];
     if (!seat) return { ok: false, error: 'no_slot' };
+    // A dive's title can be on any of its rows: the first one filled in wins.
+    var diveKey = slotKey_(seat.Date, seat.Time, '');
+    var titled  = seats.filter(function (r) { return slotKey_(r.Date, r.Time, '') === diveKey && r.Title; })[0];
+    seat.Title  = titled ? titled.Title : '';
     var capacity = Math.max(1, parseInt(seat.Seats, 10) || 1);     // blank = 1 seat
     if (readSignups_().filter(same).length >= capacity) return { ok: false, error: 'full' };
 
@@ -296,6 +301,7 @@ function sendConfirmation_(seat, name, phone, email, notes) {
     'date':      day ? Utilities.formatDate(new Date(Date.UTC(+day[1], day[2] - 1, +day[3], 12)), 'UTC', 'EEEE, MMMM d, yyyy') : seat.Date,
     'time':      seat.Time,
     'location':  seat.Location,
+    'title':     seat.Title || '',
     'phone':     phone,
     'notes':     notes,
     'role info': role ? role['Email paragraph'] : ''

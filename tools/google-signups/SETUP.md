@@ -53,7 +53,7 @@ only in Script Properties (step 4).
 
 | To | Do this |
 |---|---|
-| Add a dive | Add one row per role in **Seats**. `Seats` is how many people the role takes (blank = 1). |
+| Add a dive | Add one row per role in **Seats**. `Seats` is how many people the role takes (blank = 1). Put the dive's **Title** (e.g. `Targets LU074, LU098`) on any one of its rows; it's optional. |
 | Cancel a dive | Delete its rows in **Seats**. Email the people listed in Signups yourself. |
 | Remove someone | Right-click their row in **Signups** → Delete row. The seat reopens. |
 | Move a dive | Change the date or time in **Seats** *and* in its **Signups** rows. They're matched on Date, Time and Role. |
@@ -61,7 +61,7 @@ only in Script Properties (step 4).
 | Change one role's text | Edit **Roles**: Description shows on the page, Email paragraph goes in that role's email. |
 | Change the password | Edit `PASSWORD` in Script Properties. It applies straight away. |
 
-Email placeholders: `{name}` `{role}` `{date}` `{time}` `{location}` `{phone}`
+Email placeholders: `{name}` `{role}` `{date}` `{time}` `{location}` `{title}` `{phone}`
 `{notes}` `{role info}` (the role's Email paragraph). To include forms, paste links.
 
 Don't rename the tabs or column headers; the script uses those names. Past dives
