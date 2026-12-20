@@ -10,8 +10,8 @@
  *
  * What the page can get from this script:
  *   - nothing at all without the password
- *   - with it: the dives, who has each seat (names only, never phone
- *     numbers, emails or notes), and the ability to add a sign-up
+ *   - with it: the dives, who has each seat (names only, never any
+ *     other details), and the ability to add a sign-up
  */
 
 var SEATS_SHEET   = 'Seats';
@@ -20,12 +20,13 @@ var ROLES_SHEET   = 'Roles';
 var EMAIL_SHEET   = 'Email';
 
 var SEATS_HEADERS   = ['Date', 'Time', 'Location', 'Role', 'Seats'];
-var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Notes', 'Confirmation email'];
+var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Diver Cert #', 'DAN Insurance #', 'Notes', 'Confirmation email'];
 var ROLES_HEADERS   = ['Role', 'Description', 'Email paragraph'];
 var EMAIL_HEADERS   = ['Setting', 'Value'];
 
 var MAX_NAME_LENGTH  = 80;
 var MAX_EMAIL_LENGTH = 120;
+var MAX_ID_LENGTH    = 60;    // certification and insurance numbers
 var MAX_NOTES_LENGTH = 500;
 
 // Slow down guessing: after this many wrong attempts in the window,
@@ -82,7 +83,8 @@ function ensureSheet_(ss, name, headers, rows, columnFormats) {
 /**
  * All requests arrive here as POST with a JSON body:
  *   { action: 'list',   password }
- *   { action: 'signup', password, date, time, location, role, name, phone, email, notes }
+ *   { action: 'signup', password, date, time, location, role, name, phone, email, certification, danInsurance, notes }
+ *   (certification and danInsurance are only asked of scuba divers, and may be empty)
  * Replies are JSON: { ok: true, ... } or { ok: false, error: '<code>' }.
  *   list:    { ok, seats: [{ Date, Time, Location, Role, Seats }],
  *              taken: [{ date, time, role, name }], roles: [{ Role, Description }] }
@@ -183,6 +185,11 @@ function plainText_(text) {
   return /^[=+\-@\t\r]/.test(text) ? "'" + text : text;
 }
 
+/** A certification or insurance number, kept from running as a formula. */
+function cleanId_(text) {
+  return oneLine_(text).replace(/^[=+\-@\s]+/, '').slice(0, MAX_ID_LENGTH);
+}
+
 function slotKey_(date, time, role) {
   return [oneLine_(date), oneLine_(time), oneLine_(role).toLowerCase()].join('|');
 }
@@ -253,6 +260,8 @@ function signUp_(req) {
     put('Name',     plainText_(name));
     put('Phone',    plainText_(phone));
     put('Email',    plainText_(email));
+    put('Diver Cert #',    cleanId_(req.certification), '@');       // kept as typed, leading zeros too
+    put('DAN Insurance #', cleanId_(req.danInsurance),  '@');
     put('Notes',    plainText_(notes));
     SpreadsheetApp.flush();
 

@@ -201,11 +201,11 @@
 <script>
   // Talks to one Google Apps Script (URL in js/signups-config.js). Requests:
   //   { action: 'list',   password }
-  //   { action: 'signup', password, date, time, location, role, name, phone, email, notes }
+  //   { action: 'signup', password, date, time, location, role, name, phone, email, certification, danInsurance, notes }
   // Replies (always HTTP 200, JSON): { ok: true, ... } or { ok: false, error: '<code>' }.
   // The list reply is { seats, taken, roles }: the Seats and Roles table rows as
   // the Sheet shows them, and one { date, time, role, name } per seat taken, in
-  // sign-up order (names only: phones, emails and notes never reach this page).
+  // sign-up order (names only: no other details ever reach this page).
   // Full contract: tools/google-signups/Code.gs (doPost).
 
   document.getElementById('nav-mount').innerHTML    = buildNav('');
@@ -217,6 +217,7 @@
     locked:         'Too many wrong passwords. Please wait 10 minutes and try again.',
     bad_name:       'Please enter your name.',
     bad_phone:      'Please enter a valid phone number with area code. Outside the US and Canada, start with + and the country code.',
+    bad_cert:       'Please enter your diver certification agency and number.',
     email_mismatch: "Those two email addresses don't match. Please check them.",
     bad_email:      'Please enter a valid email address.',
     full:           'Sorry, that role just filled up. The list below is up to date.',
@@ -575,7 +576,8 @@
     'scuba diver':  ['Diver Notes',   'request a dive buddy, gear you can bring, health limits, etc.'],
     'boat captain': ['Skipper Notes', 'which boat are you operating, etc.'],
     'boat skipper': ['Skipper Notes', 'which boat are you operating, etc.'],
-    'boat':         ['Boat Notes',    'type, length, max passengers including you, etc.'],
+    'boat provider': ['Boat Provider Notes', 'boat name, type, length, max passengers, max scuba divers'],
+    'boat':          ['Boat Provider Notes', 'boat name, type, length, max passengers, max scuba divers'],
   };
 
   function signupForm(dive, r, onCancel) {
@@ -597,6 +599,10 @@
     const phone = field('Phone', 'tel', 'tel', 30);
     const email = field('Email', 'email', 'email', 120);
     const email2 = field('Confirm Email', 'email', 'off', 120);
+    const isDiver = roleKey(r.role) === 'scuba diver';
+    const cert = isDiver ? field('Diver Certification # (agency and number)', 'text', 'off', 60) : null;
+    const dan  = isDiver ? field('DAN Insurance # (optional)', 'text', 'off', 60) : null;
+    if (dan) dan.required = false;
 
     const notesWrap = el('label', 'notes-wrap');
     const [notesTitle, notesHint] = NOTES_PROMPTS[roleKey(r.role)] || ['Notes', 'optional'];
@@ -628,6 +634,7 @@
       if (!validPhone(phone.value))                        { showMsg('error', errorText('bad_phone')); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { showMsg('error', errorText('bad_email')); return; }
       if (email2.value.trim().toLowerCase() !== email.value.trim().toLowerCase()) { showMsg('error', errorText('email_mismatch')); return; }
+      if (cert && !cert.value.trim())                      { showMsg('error', errorText('bad_cert')); return; }
 
       btn.disabled = cancel.disabled = true;
       btn.textContent = 'Submitting…';
@@ -640,6 +647,8 @@
         name:     name.value.trim(),
         phone:    phone.value.trim(),
         email:    email.value.trim(),
+        certification: cert ? cert.value.trim() : '',
+        danInsurance: dan ? dan.value.trim() : '',
         notes:    notes.value.trim(),
       });
       btn.disabled = cancel.disabled = false;
