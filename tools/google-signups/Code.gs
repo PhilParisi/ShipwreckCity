@@ -20,7 +20,7 @@ var ROLES_SHEET   = 'Roles';
 var EMAIL_SHEET   = 'Email';
 
 var SEATS_HEADERS   = ['Date', 'Time', 'Location', 'Role', 'Seats', 'Title'];
-var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Diver Cert #', 'DAN Insurance #', 'Notes', 'Confirmation email'];
+var SIGNUPS_HEADERS = ['Submitted', 'Date', 'Time', 'Location', 'Role', 'Name', 'Phone', 'Email', 'Diver Cert #', 'DAN Insurance #', 'Action Camera', 'High-Res Camera', 'Notes', 'Confirmation email'];
 var ROLES_HEADERS   = ['Role', 'Description', 'Email paragraph'];
 var EMAIL_HEADERS   = ['Setting', 'Value'];
 
@@ -267,6 +267,8 @@ function signUp_(req) {
     put('Email',    plainText_(email));
     put('Diver Cert #',    cleanId_(req.certification), '@');       // kept as typed, leading zeros too
     put('DAN Insurance #', cleanId_(req.danInsurance),  '@');
+    put('Action Camera',   req.actionCamera  === true ? 'Yes' : '');
+    put('High-Res Camera', req.highResCamera === true ? 'Yes' : '');
     put('Notes',    plainText_(notes));
     SpreadsheetApp.flush();
 

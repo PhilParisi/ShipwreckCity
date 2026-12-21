@@ -102,6 +102,8 @@
     .role-form .notes-wrap { grid-column: 1 / -1; }
     .role-form textarea.signup-field { resize: vertical; min-height: 70px; font-family: var(--font-body); }
     .role-form .form-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; }
+    .role-form .check-row { display: flex; align-items: flex-start; gap: 10px; font-size: 14.4px; line-height: 1.5; cursor: pointer; }
+    .role-form .check-row input { flex: none; width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--accent); cursor: pointer; }
     .signup-label .optional { text-transform: none; letter-spacing: 0; color: var(--text-mid); }
     .role-form[hidden] { display: none; }
     @media (max-width: 600px) {
@@ -209,7 +211,7 @@
 <script>
   // Talks to one Google Apps Script (URL in js/signups-config.js). Requests:
   //   { action: 'list',   password }
-  //   { action: 'signup', password, date, time, location, role, name, phone, email, certification, danInsurance, notes }
+  //   { action: 'signup', password, date, time, location, role, name, phone, email, certification, danInsurance, actionCamera, highResCamera, notes }
   // Replies (always HTTP 200, JSON): { ok: true, ... } or { ok: false, error: '<code>' }.
   // The list reply is { seats, taken, roles }: the Seats and Roles table rows as
   // the Sheet shows them, and one { date, time, role, name } per seat taken, in
@@ -677,6 +679,18 @@
     const cert = isDiver ? field('Diver Certification # (agency and number)', 'text', 'off', 60) : null;
     const dan  = isDiver ? field('DAN Insurance #', 'text', 'off', 60) : null;
 
+    // Optional tick boxes, scuba divers only.
+    const checkbox = labelText => {
+      const wrap = el('label', 'check-row notes-wrap');
+      const input = el('input');
+      input.type = 'checkbox';
+      wrap.append(input, el('span', '', labelText));
+      form.appendChild(wrap);
+      return input;
+    };
+    const actionCam  = isDiver ? checkbox('I have action cameras (e.g. GoPro, Insta360) that I can bring on this dive') : null;
+    const highResCam = isDiver ? checkbox('I have high-res cameras (e.g. macro lens) that I can bring on this dive') : null;
+
     const notesWrap = el('label', 'notes-wrap');
     const [notesTitle, notesHint] = NOTES_PROMPTS[roleKey(r.role)] || ['Notes', 'optional'];
     const notesLabel = el('span', 'signup-label', notesTitle + ' ');
@@ -723,6 +737,8 @@
         email:    email.value.trim(),
         certification: cert ? cert.value.trim() : '',
         danInsurance: dan ? dan.value.trim() : '',
+        actionCamera:  !!(actionCam && actionCam.checked),
+        highResCamera: !!(highResCam && highResCam.checked),
         notes:    notes.value.trim(),
       });
       btn.disabled = cancel.disabled = false;
