@@ -56,6 +56,8 @@
       object-fit: cover; display: block;
       filter: brightness(0.95) contrast(1.08) saturate(1.15);
     }
+    .event-photo a { display: block; height: 100%; }
+    .event-photo.poster img { height: auto; aspect-ratio: auto; object-fit: contain; filter: none; }
     .event-date-block {
       flex: 0 0 120px;
       text-align: center;
@@ -205,7 +207,7 @@
   function renderEventCard(e) {
     return `
       <div class="event-card" id="${eventSlug(e)}">
-        ${e.image ? `<div class="event-photo"${e.imagePosition === 'right' ? ' style="order:3;"' : ''}><img src="${e.image}" alt="${e.title}" loading="lazy"></div>` : ''}
+        ${e.image ? `<div class="event-photo${e.imageFit === 'poster' ? ' poster' : ''}"${e.imagePosition === 'right' ? ' style="order:3;"' : ''}>${e.imageLink ? `<a href="${e.imageLink}" target="_blank" rel="noopener" title="Open the full poster (PDF)">` : ''}<img src="${e.image}" alt="${e.title}" loading="lazy">${e.imageLink ? '</a>' : ''}</div>` : ''}
         <div class="event-date-block">
           <div class="event-date-month">${e.month}</div>
           <div class="event-date-day">${e.day}</div>

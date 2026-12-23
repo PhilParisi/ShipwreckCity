@@ -18,6 +18,8 @@
  *  ctaLabel    — text for the link button
  *  image       — path to a photo shown alongside the entry, or null
  *  imagePosition — "left" (default) or "right" — which side of the card the photo sits on
+ *  imageLink   — optional link opened when the image is clicked (e.g. the full poster PDF), in a new tab
+ *  imageFit    — "poster" shows the whole image uncropped and unfiltered (for flyers/posters); omit for photos
  *  badge       — short access/notice label(s) shown on the card (e.g. "Members Only"). A string, an array of strings, or null
  *  recap       — optional array of { src, alt, caption } photos shown along the bottom of the card (e.g. event recap photos)
  *  past        — true if the event has already happened (shows in the Previous Events section)
@@ -87,17 +89,20 @@ const EVENTS = [
     // https://www.eventbrite.com/e/lectures-on-tap-beneath-lake-union-seattles-hidden-shipwrecks-tickets-2003224777234
   },
   {
-    title: "Shipwreck City at the Eastlake Zoo Tavern",
+    title: "What Lies Beneath?",
     month: "JAN",
     day: "19",
     year: "2027",
     time: "6:30 PM",
     venue: "Eastlake Zoo Tavern",
-    address: "Seattle, WA",
-    image: "img/targets/lu110/primetime.webp",
+    address: "Eastlake, Seattle, WA",
+    // Poster rendered from img/events/POSTER whatliesbeneath FINAL.pdf (original kept as-is)
+    image: "img/events/zoo_whatliesbeneath_poster.webp",
     imagePosition: "right",
+    imageFit: "poster",
+    imageLink: "img/events/POSTER%20whatliesbeneath%20FINAL.pdf",
     badge: ["Free Admission", "No Registration Needed"],
-    description: "Barges, shipwrecks, and even cars rest at the bottom of Lake Union, and much of their story is still missing from Seattle's maritime history. Join the Shipwreck City team at the Eastlake Zoo Tavern for an evening talk, organized by the Eastlake Community Council, on how Finn, the project's small blue remote-controlled robot, is filming never-before-seen wrecks and building the city's most up-to-date shipwreck archive."
+    description: "Dive into the mysteries of Lake Union in a free lecture that brings our lake's hidden world of sunken vessels and forgotten history to life. Speakers Phil Parisi and Evan Weber of Shipwreck City share the wrecks, cars, and barges they've filmed beneath the lake. Presented by the Floating Homes Association and the Eastlake Community Council. Come early to get a seat!"
   },
   {
     title: "An Evening with Shipwreck City",
