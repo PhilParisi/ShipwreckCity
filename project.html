@@ -122,9 +122,9 @@
 
 <div class="stats-bar">
   <div class="stat"><div class="stat-num" style="color:#c87941;" id="about-total">—</div><div class="stat-label">Known Lakebed Targets</div></div>
-  <div class="stat"><div class="stat-num" style="color:#4a9eba;">65</div><div class="stat-label">Targets Cleared</div></div>
-  <div class="stat"><div class="stat-num">42</div><div class="stat-label">Wrecks Confirmed</div></div>
-  <div class="stat"><div class="stat-num">5</div><div class="stat-label">New Wrecks</div></div>
+  <div class="stat"><div class="stat-num" style="color:#4a9eba;">65</div><div class="stat-label">Targets Visited</div></div>
+  <div class="stat"><div class="stat-num" style="color:#c87941;" id="about-wrecks">62</div><div class="stat-label">Wrecks and Counting</div></div>
+  <div class="stat"><div class="stat-num">3</div><div class="stat-label">New Wrecks</div></div>
 </div>
 
 <div class="stats-bar stats-bar-wide">
@@ -170,7 +170,7 @@
         Shipwreck City stands on the shoulders of prior efforts by researchers, divers, and filmmakers
         who mapped and documented Lake Union's wrecks long before our first ROV dive — from Coastal
         Sensing and Survey's baseline side-scan sonar map to DCS Films' decade of dive footage.
-        When comparing those two datasets, the number of surveyed targets (~100) greatly exceeded the
+        When comparing those two datasets, the number of surveyed targets (98) greatly exceeded the
         number of wrecks ever filmed (~50) — a gap that became the reason Shipwreck City exists.
         Our role is to consolidate these disparate historical sources, capture high-resolution video of
         each target using ROVs, and republish the updated underwater archive in one place. Read the full
@@ -186,12 +186,12 @@
         and fully capture all aspects of the target. We do not disturb the wrecks or remove artifacts;
         great care is taken to neither disturb the target itself nor the environment. After each dive, 
         data is cross-referenced with existing sources, the archive is updated, and images uploaded.
-        All data is made publicly accessible as it is acquired, with field work planned throughout 2026.
+        All data is made publicly accessible as it is acquired. Field work was performed through 2026. The next field season is scheduled for January through June 2027.
       </p>
       <p>
-        Upon completition of discrete areas, the team will corroborate the dataset's details
+        Upon completion of discrete areas, the team will corroborate the dataset's details
         with local historians to confirm consistency and accuracy. Shipwreck City 
-        takes all measures to issue errorless datasets, but this cannot be guranteed.
+        takes all measures to issue error-free datasets, but this cannot be guaranteed.
       </p>
 
       <h2>Equipment</h2>
@@ -321,6 +321,8 @@
   document.getElementById('nav-mount').innerHTML    = buildNav('project');
   document.getElementById('footer-mount').innerHTML = buildFooter();
   document.getElementById('about-total').textContent = WRECKS.length;
+  // Same count as the homepage's "Wrecks and Counting": every target of type Vessel.
+  document.getElementById('about-wrecks').textContent = WRECKS.filter(w => w.type === 'Vessel').length;
   document.getElementById('about-contact-btn').href = `${ROOT}/contact`;
 
   const photoEl = document.getElementById('about-journey-photos');

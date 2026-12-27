@@ -174,9 +174,9 @@
 
 <div class="stats-bar">
   <div class="stat"><div class="stat-num" style="color:#c87941;" id="press-total">—</div><div class="stat-label">Known Lakebed Targets</div></div>
-  <div class="stat"><div class="stat-num" style="color:#4a9eba;">65</div><div class="stat-label">Targets Cleared</div></div>
-  <div class="stat"><div class="stat-num">42</div><div class="stat-label">Wrecks Confirmed</div></div>
-  <div class="stat"><div class="stat-num">5</div><div class="stat-label">New Wrecks</div></div>
+  <div class="stat"><div class="stat-num" style="color:#4a9eba;">65</div><div class="stat-label">Targets Visited</div></div>
+  <div class="stat"><div class="stat-num" style="color:#c87941;" id="press-wrecks">62</div><div class="stat-label">Wrecks and Counting</div></div>
+  <div class="stat"><div class="stat-num">3</div><div class="stat-label">New Wrecks</div></div>
 </div>
 
 <div class="stats-bar stats-bar-wide">
@@ -201,7 +201,7 @@
       </p>
       <p>
         The project builds on a 2017 side-scan sonar survey by Coastal Sensing and Survey,
-        which first mapped approximately 100 submerged targets in Lake Union, as well as historical
+        which first mapped 98 submerged targets in Lake Union, as well as historical
         efforts by DCS Films and the <a href="http://www.lakeunionhistory.org/Home.html" target="_blank" rel="noopener">Lake Union Virtual Museum</a>. Shipwreck City's
         mission is to visit every target, capture high-resolution video
         of the never-before-seen wrecks and debris, and preserve the historical record for public awareness and use.
@@ -511,6 +511,8 @@
   document.getElementById('footer-mount').innerHTML = buildFooter();
 
   document.getElementById('press-total').textContent = WRECKS.length;
+  // Same count as the homepage's "Wrecks and Counting": every target of type Vessel.
+  document.getElementById('press-wrecks').textContent = WRECKS.filter(w => w.type === 'Vessel').length;
   document.getElementById('press-photo-count').textContent = WRECKS.filter(w => w.status !== 'never-explored').length;
 
   // Press photo bulk download

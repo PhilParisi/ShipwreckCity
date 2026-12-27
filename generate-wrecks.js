@@ -344,6 +344,47 @@ const MEDIA_BLOCKS = [
 });
 console.log(`  Wrote ${MEDIA.length} media + ${PUBLICATIONS.length} publication cards into index.html and press.html.`);
 
+// ── Events and supporters (events, support and home pages) ───────────────
+// These pages draw their events and supporter lists with JavaScript. Write the
+// same HTML into them between STATIC-* markers so readers that don't run
+// JavaScript see it too. The HTML comes from the functions in
+// js/events-data.js and js/links-data.js, the ones the pages themselves call,
+// so the two copies can't drift apart. The pages still redraw on load.
+const eventsFile = fs.readFileSync(path.join(__dirname, 'js/events-data.js'), 'utf8');
+const EV = new Function(eventsFile + '\nreturn { upcomingEventsHtml, previousEventsHtml, upcomingEvents, previousEvents };')();
+const linksFile  = fs.readFileSync(path.join(__dirname, 'js/links-data.js'), 'utf8');
+const SUP = new Function(linksFile + '\nreturn { SUPPORTERS, supporterListHtml, losCardsHtml, supporterLogosHtml };')();
+
+function writeStaticBlocks(f, blocks, extra) {
+  const file = path.join(__dirname, f);
+  let html = fs.readFileSync(file, 'utf8');
+  Object.entries(blocks).forEach(([name, inner]) => {
+    const re = new RegExp(`(<!-- STATIC-${name}:START -->)[\\s\\S]*?(<!-- STATIC-${name}:END -->)`);
+    if (!re.test(html)) { console.warn(`  ⚠ STATIC-${name} markers not found in ${f} — not written.`); return; }
+    html = html.replace(re, (m, start, end) => `${start}${inner}${end}`);
+  });
+  if (extra) html = extra(html);
+  fs.writeFileSync(file, html);
+}
+
+const pastCount = EV.previousEvents().length;
+writeStaticBlocks('events.html', {
+  'EVENTS':      EV.upcomingEventsHtml(),
+  'PAST-EVENTS': EV.previousEventsHtml(),
+}, html => html.replace(/(<section [^>]*id="previous-events-section" style="[^"]*?)\s*display:\s*none;?/, '$1')
+               .replace(/(<section [^>]*id="previous-events-section" style="[^"]*?)"/, pastCount ? '$1"' : '$1 display: none;"'));
+writeStaticBlocks('support.html', {
+  'ORGANIZATIONS': SUP.supporterListHtml('organization'),
+  'MARINAS':       SUP.supporterListHtml('marina'),
+  'INDIVIDUALS':   SUP.supporterListHtml('individual'),
+  'LOS':           SUP.losCardsHtml(),
+}, html => html.replace(/(<div id="supporter-count"[^>]*>)[^<]*(<\/div>)/, `$1${SUP.SUPPORTERS.length}$2`));
+writeStaticBlocks('index.html', {
+  'LOGOS': SUP.supporterLogosHtml(''),
+  'LOS':   SUP.losCardsHtml(),
+});
+console.log(`  Wrote ${EV.upcomingEvents().length} upcoming + ${pastCount} past events into events.html, and ${SUP.SUPPORTERS.length} supporters into support.html and index.html.`);
+
 // ── Static nav/footer in the top-level pages ─────────────────────────────
 // Each page's active nav item comes from its own buildNav('<key>') call.
 const topLevelPages = fs.readdirSync(__dirname).filter(f => f.endsWith('.html'));

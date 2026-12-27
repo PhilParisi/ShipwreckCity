@@ -19,7 +19,7 @@ const SUPPORTERS = [
     url:  "https://www.pacificsciencecenter.org/",
     logo: "img/supporters-logo/pacsci-logo.webp",
     type: "organization",
-    note: "Seattle's hub for hands-on science learning, sparking curiosity and critical thinking across the region — Shipwreck City is presenting at their private \"Igniter Evening: Mysteries from the Deep\" on November 5, 2026, as part of their <em>Mysteries from the Deep: Exploring Underwater Archaeology</em> exhibition."
+    note: "Seattle's hub for hands-on science learning, sparking curiosity and critical thinking across the region — Shipwreck City presented at their private \"Igniter Evening: Mysteries from the Deep\" on November 5, 2026, as part of their <em>Mysteries from the Deep: Exploring Underwater Archaeology</em> exhibition."
   },
   {
     name: "Lake Union Virtual Museum",
@@ -187,7 +187,7 @@ const SUPPORTERS = [
     url:  null,
     logo: null,
     type: "individual",
-    note: "ROV copilot and ocean engineer who assisted with ROV deployments and shootings stills."
+    note: "ROV copilot and ocean engineer who assisted with ROV deployments and shooting stills."
   },
   {
     name: "Nani W.",
@@ -222,6 +222,59 @@ const SUPPORTERS = [
     url:  null,
     logo: null,
     type: "individual",
-    note: "ROV copilot and University of Washington engineering student who assited with ROV deployments."
+    note: "ROV copilot and University of Washington engineering student who assisted with ROV deployments."
   },
 ];
+
+// ── Supporter HTML ───────────────────────────────────────────────────────
+// Shared by support.html and index.html, which draw these in the browser, and
+// generate-wrecks.js, which writes the same HTML into those pages between
+// STATIC-* markers so readers that don't run JavaScript still see them.
+
+// A Support page list: type is "organization" | "marina" | "individual".
+function supporterListHtml(type) {
+  return SUPPORTERS.filter(s => s.type === type).map(s => `
+      <li>
+        <span class="entry-name">${s.url ? `<a href="${s.url}" target="_blank" rel="noopener">${s.name}</a>` : s.name}</span>
+        <span class="entry-note">${s.note}</span>
+      </li>
+    `).join('');
+}
+
+// Letters of Support cards (Support page and homepage).
+function losCardsHtml() {
+  return SUPPORTERS.filter(s => s.LOS).map(s => {
+    const tag   = s.url ? `a href="${s.url}" target="_blank" rel="noopener"` : 'div';
+    const close = s.url ? 'a' : 'div';
+    return `<${tag} class="los-card">
+      <div class="los-card-name">${s.name}</div>
+      <div class="los-card-text">"${s.LOS}"</div>
+      ${s.LOSAttrib ? `<cite class="los-card-cite">— ${s.LOSAttrib}</cite>` : ''}
+    </${close}>`;
+  }).join('');
+}
+
+// Homepage supporter logos ("Community Connections"). These lead the row in
+// this order; every other supporter with a logo follows in SUPPORTERS order.
+// (Names must match SUPPORTERS exactly; a name that doesn't match is skipped.)
+const LOGO_ORDER = [
+  'Pacific Science Center Foundation',
+  'Museum of History & Industry (MOHAI)',
+  'Maritime Archaeological Society',
+  'Nautical Archaeology Society',
+  'Cascadia Art Museum',
+  'United Indians of All Tribes Foundation',
+];
+// root is the site's base path: ROOT in the browser, '' for the build.
+function supporterLogosHtml(root) {
+  const logoRank = s => { const i = LOGO_ORDER.indexOf(s.name); return i < 0 ? LOGO_ORDER.length : i; };
+  return SUPPORTERS
+    .filter(s => s.logo)
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => logoRank(a.s) - logoRank(b.s) || a.i - b.i)
+    .map(({ s }) => s)
+    .map(s => s.url && s.url !== '#'
+      ? `<a href="${s.url}" target="_blank" rel="noopener"><img src="${root}/${s.logo}" alt="${s.name}"></a>`
+      : `<img src="${root}/${s.logo}" alt="${s.name}">`)
+    .join('');
+}

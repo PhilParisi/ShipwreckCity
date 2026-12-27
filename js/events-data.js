@@ -136,3 +136,48 @@ const EVENTS = [
 // Anchor for an event's card on the Events page (events#<slug>). The hub's
 // timeline links to these.
 const eventSlug = e => String(e.title).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+// ── Event cards ──────────────────────────────────────────────────────────
+// Shared by events.html, which draws them in the browser, and
+// generate-wrecks.js, which writes the same HTML into events.html between
+// STATIC-EVENTS markers so readers that don't run JavaScript still see them.
+function renderEventCard(e) {
+  return `
+    <div class="event-card" id="${eventSlug(e)}">
+      ${e.image ? `<div class="event-photo${e.imageFit === 'poster' ? ' poster' : ''}"${e.imagePosition === 'right' ? ' style="order:3;"' : ''}>${e.imageLink ? `<a href="${e.imageLink}" target="_blank" rel="noopener" title="Open the full poster (PDF)">` : ''}<img src="${e.image}" alt="${e.title}" loading="lazy">${e.imageLink ? '</a>' : ''}</div>` : ''}
+      <div class="event-date-block">
+        <div class="event-date-month">${e.month}</div>
+        <div class="event-date-day">${e.day}</div>
+        <div class="event-date-year">${e.year}</div>
+      </div>
+      <div class="event-body">
+        ${e.badge ? (Array.isArray(e.badge) ? e.badge : [e.badge]).map(b => `<div class="event-badge">${b}</div>`).join('') : ''}
+        <div class="event-title">${e.title}</div>
+        ${e.time ? `<div class="event-time">${e.time}</div>` : ''}
+        <div class="event-meta">${e.venue}${e.address ? `, ${e.address}` : ''}</div>
+        <div class="event-desc">${e.description}</div>
+        ${e.url ? `<a href="${e.url}" target="_blank" rel="noopener" class="download-btn">${e.ctaLabel || 'Learn More →'}</a>` : ''}
+      </div>
+      ${e.recap && e.recap.length ? `<div class="recap-grid">${e.recap.map(r => `
+        <figure class="recap-tile" data-event="${EVENTS.indexOf(e)}" data-idx="${e.recap.indexOf(r)}">
+          <img src="${r.src}" alt="${r.alt}" loading="lazy">
+          ${r.caption ? `<figcaption>${r.caption}</figcaption>` : ''}
+        </figure>`).join('')}
+      </div>` : ''}
+    </div>
+  `;
+}
+
+
+// Most recent past event first
+const eventDate = e => new Date(`${e.month} ${e.day}, ${e.year}`);
+const upcomingEvents = () => EVENTS.filter(e => !e.past);
+const previousEvents = () => EVENTS.filter(e => e.past).sort((a, b) => eventDate(b) - eventDate(a));
+
+function upcomingEventsHtml() {
+  const list = upcomingEvents();
+  return list.length
+    ? list.map(renderEventCard).join('')
+    : `<div class="events-empty">No upcoming events at this time — check back soon.</div>`;
+}
+const previousEventsHtml = () => previousEvents().map(renderEventCard).join('');
