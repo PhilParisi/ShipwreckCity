@@ -190,8 +190,32 @@
               </svg>
             </span>
           </div>
+          <div class="coord-sub" id="coord-dms-label" hidden>Degrees Minutes Seconds</div>
           <div class="aside-coord" id="coord-display">—</div>
-          <div id="wreck-detail-map"></div>
+          <div id="coord-tools" hidden>
+            <button type="button" class="coord-copy" data-copy="dms">Copy DMS</button>
+            <div class="coord-sub">Decimal</div>
+            <a class="aside-coord coord-link" id="coord-decimal" target="_blank" rel="noopener" title="Open in Google Maps"></a>
+            <button type="button" class="coord-copy" data-copy="dec">Copy Decimal</button>
+          </div>
+          <div class="map-wrapper mini-map-wrapper" id="mini-map-wrapper">
+            <div id="wreck-detail-map"></div>
+            <button class="map-fullscreen-btn" id="mini-map-fullscreen" aria-label="Toggle fullscreen" hidden>
+              <svg class="icon-expand" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polyline points="1,5 1,1 5,1"/><polyline points="11,1 15,1 15,5"/>
+                <polyline points="15,11 15,15 11,15"/><polyline points="5,15 1,15 1,11"/>
+              </svg>
+              <svg class="icon-collapse" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="display:none">
+                <polyline points="5,1 1,1 1,5"/><polyline points="11,1 15,1 15,5"/>
+                <polyline points="15,11 15,15 11,15"/><polyline points="5,15 1,15 1,11"/>
+                <polyline points="5,5 1,1"/><polyline points="11,5 15,1"/>
+                <polyline points="15,15 11,11"/><polyline points="1,15 5,11"/>
+              </svg>
+            </button>
+            <div class="mini-locate-row">
+              <button type="button" class="locate-btn mini-locate" id="mini-locate-btn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Show my location</span></button>
+            </div>
+          </div>
 
           <div class="aside-label" style="margin-top:28px;">Field data</div>
           <div class="aside-detail-row"><span>Catalog</span><span>${wreck.catalog}</span></div>
@@ -455,13 +479,39 @@
 
     // ── Mini map ──────────────────────────────────────────────────────────────
     if (wreck.coordinates) {
+      // Google's Maps URL for an exact point. The older maps?q=lat,lng is a search,
+      // which can snap to a nearby named place (a business on the shore) instead.
+      const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${wreck.coordinates[0]}%2C${wreck.coordinates[1]}`;
+
+      // Top: degrees, minutes, seconds. Bottom: decimal degrees, 5 places (about 1 m).
+      // Both open the point in Google Maps; each copy button copies what's shown.
+      const [dmsLat, dmsLng] = coordDMS(wreck.coordinates);
+      const dmsText = `${dmsLat}, ${dmsLng}`;                    // 47°38'59.9" N, 122°21'19.2" W
+      const decText = coordDecimal(wreck.coordinates);           // 47.64996, -122.35533
       const coordEl = document.getElementById('coord-display');
-      coordEl.innerHTML = coordDisplay(wreck.coordinates);
-      const mapsUrl = `https://www.google.com/maps?q=${wreck.coordinates[0]},${wreck.coordinates[1]}`;
-      coordEl.style.cssText += ';cursor:pointer;transition:color 0.15s;';
-      coordEl.addEventListener('mouseover', () => coordEl.style.color = '#fff');
-      coordEl.addEventListener('mouseout',  () => coordEl.style.color = '');
-      coordEl.addEventListener('click',     () => window.open(mapsUrl, '_blank'));
+      const dmsLink = document.createElement('a');
+      dmsLink.className = 'coord-link';
+      dmsLink.href = mapsUrl; dmsLink.target = '_blank'; dmsLink.rel = 'noopener';
+      dmsLink.title = 'Open in Google Maps';
+      dmsLink.append(dmsLat, document.createElement('br'), dmsLng);
+      coordEl.replaceChildren(dmsLink);
+      const decLink = document.getElementById('coord-decimal');
+      decLink.textContent = decText;
+      decLink.href = mapsUrl;
+      document.getElementById('coord-tools').hidden = false;
+      document.getElementById('coord-dms-label').hidden = false;
+      document.querySelectorAll('#coord-tools .coord-copy').forEach(btn => {
+        const text = btn.dataset.copy === 'dec' ? decText : dmsText;
+        const idle = btn.textContent;
+        btn.title  = text;
+        btn.addEventListener('click', async () => {
+          const ok = await copyText(text);
+          btn.textContent = ok ? 'Copied ✓' : text;
+          btn.classList.toggle('copied', ok);
+          clearTimeout(btn._t);
+          btn._t = setTimeout(() => { btn.textContent = idle; btn.classList.remove('copied'); }, 1800);
+        });
+      });
 
       const mapsLink = document.getElementById('maps-link');
       mapsLink.style.display = 'inline-flex';
@@ -495,8 +545,20 @@
         .bindPopup(wreck.name)
         .openPopup();
 
-      miniMap.on('click', () => window.open(mapsUrl, '_blank'));
-      document.getElementById('wreck-detail-map').style.cursor = 'pointer';
+      // Small map: a tap opens Google Maps. Fullscreen: a normal map to pan and zoom.
+      const miniEl  = document.getElementById('wreck-detail-map');
+      const zoomCtl = L.control.zoom({ position: 'bottomleft' });
+      let miniFs = false;
+      miniMap.on('click', () => { if (!miniFs) window.open(mapsUrl, '_blank'); });
+      miniEl.style.cursor = 'pointer';
+      setupMapFullscreen(miniMap, 'mini-map-wrapper', 'mini-map-fullscreen', isFs => {
+        miniFs = isFs;
+        miniEl.style.cursor = isFs ? '' : 'pointer';
+        if (isFs) zoomCtl.addTo(miniMap); else zoomCtl.remove();
+        if (!isFs) miniMap.setView(wreck.coordinates, 15);
+      });
+      // "Show my location": on this map, zoom to fit both the visitor and the wreck.
+      addLocateButton(L, miniMap, 'mini-locate-btn', { fitWith: wreck.coordinates });
     }
   }
 </script>

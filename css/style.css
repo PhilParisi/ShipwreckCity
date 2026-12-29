@@ -963,6 +963,24 @@ a.section-label-link:hover { color: var(--text-primary); }
   color: var(--green);
   line-height: 1.8;
 }
+.coord-copy {
+  margin: 4px 0 12px;
+  padding: 6px 12px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid var(--border-mid);
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.coord-copy:hover, .coord-copy:focus-visible { color: #fff; border-color: var(--accent); }
+.coord-link { display: block; color: inherit; text-decoration: none; transition: color 0.15s; }
+a.aside-coord.coord-link { color: var(--green); }
+.coord-link:hover, .coord-link:focus-visible { color: #fff; }
+.coord-sub { margin-top: 4px; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+.coord-copy.copied { color: var(--green); border-color: var(--green); }
 .aside-detail-row {
   display: flex;
   justify-content: space-between;
@@ -1081,6 +1099,21 @@ a.section-label-link:hover { color: var(--text-primary); }
   margin-top: 16px;
   border: 1px solid var(--border-mid);
 }
+.mini-map-wrapper .map-fullscreen-btn { bottom: 10px; right: 10px; width: 32px; height: 32px; }
+/* "Show my location" floats on the map, bottom centre, small or fullscreen. */
+.mini-locate-row { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 1000; display: flex; justify-content: center; pointer-events: none; }
+.locate-btn.mini-locate { pointer-events: auto; min-height: 32px; padding: 5px 12px; font-size: 12px; background: var(--bg-card); border-color: var(--border-mid); }
+.locate-btn.mini-locate.active { background: #12345a; border-color: #2f8cff; }
+/* Fullscreen mini map. setupMapFullscreen() adds .is-fs in both cases: browser
+   fullscreen, or the stretched fallback (.map-pseudo-fs) on iPhones. No
+   :fullscreen / :-webkit-full-screen selectors: Firefox drops a whole rule
+   if one selector in its list is unknown. */
+.mini-map-wrapper.is-fs { background: var(--bg-deep); width: 100%; height: 100%; }
+.mini-map-wrapper.map-pseudo-fs { position: fixed; inset: 0; z-index: 10000; }
+.mini-map-wrapper.is-fs #wreck-detail-map { height: 100%; margin: 0; border: none; }
+.mini-map-wrapper.is-fs .mini-locate-row { bottom: 20px; }
+.mini-map-wrapper.is-fs .locate-btn.mini-locate { font-size: 14px; min-height: 40px; padding: 8px 14px; }
+.mini-map-wrapper.is-fs .map-fullscreen-btn { width: 40px; height: 40px; bottom: 16px; right: 16px; }
 
 /* ============================================================
    NAVIGATION BETWEEN WRECKS
@@ -1175,6 +1208,36 @@ a.section-label-link:hover { color: var(--text-primary); }
   font-size: 15px;
   color: #ffffff;
 }
+.locate-dot { position: relative; }
+.locate-core {
+  position: absolute; inset: 3px; border-radius: 50%;
+  background: #2f8cff; border: 3px solid #fff; box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+}
+.locate-pulse {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 2px solid #fff; animation: locate-pulse 2s ease-out infinite;
+}
+@keyframes locate-pulse {
+  from { transform: scale(0.8); opacity: 0.9; }
+  to   { transform: scale(3.2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .locate-pulse { animation: none; opacity: 0; } }
+.map-legend-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; margin-top: 24px; }
+.map-legend-row .map-legend { margin-top: 0; }
+.locate-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 8px 14px;
+  font-family: var(--font-body); font-size: 14px; letter-spacing: 1px;
+  color: #e8e0cc; background: transparent; border: 1px solid #e8e0cc;
+  cursor: pointer; transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.locate-btn:hover, .locate-btn:focus-visible { color: #fff; border-color: #2f8cff; }
+.locate-btn.in-fs {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 1000;
+  background: var(--bg-card); border-color: var(--border-mid); font-size: 15px; min-height: 44px;
+}
+.locate-btn.in-fs.active { background: #12345a; border-color: #2f8cff; }
+.locate-btn.active { color: #fff; border-color: #2f8cff; background: rgba(47, 140, 255, 0.18); }
 .legend-item { display: flex; align-items: center; gap: 8px; }
 .legend-dot   { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
 
@@ -1293,6 +1356,7 @@ a.section-label-link:hover { color: var(--text-primary); }
 /* ============================================================
    SHARED BUTTON
    ============================================================ */
+.mymaps-link { margin-top: 16px; text-align: center; }
 .download-btn {
   display: inline-flex;
   align-items: center;

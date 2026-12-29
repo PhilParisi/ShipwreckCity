@@ -138,7 +138,10 @@
 <!-- MAP -->
 <section class="map-section">
   <div class="container">
-    <div class="map-legend" id="type-legend" style="flex-wrap:wrap;"></div>
+    <div class="map-legend-row">
+      <div class="map-legend" id="type-legend" style="flex-wrap:wrap;"></div>
+      <button type="button" class="locate-btn" id="locate-btn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Show my location</span></button>
+    </div>
     <div style="display:flex;align-items:stretch;gap:0;">
     <div class="map-wrapper" id="map-wrapper" style="flex:1;min-width:0;">
       <div id="wreck-map"></div>
@@ -156,6 +159,8 @@
       </button>
     </div>
     </div>
+    <!-- Public viewer link to the team's Google My Maps (not the /edit link, which needs sign-in) -->
+    <div class="mymaps-link"><a href="https://www.google.com/maps/d/viewer?mid=1tRSw7bO93iwkLzkNDG-qxL0EsZs-mLM&amp;usp=sharing" target="_blank" rel="noopener" class="download-btn">Open in Google My Maps →</a></div>
   </div>
 </section>
 
@@ -522,6 +527,7 @@
   tiles.satellite.addTo(map);
   applyTileFilter(map, 'Satellite');
   addTileToggle(L, map, tiles, 'Satellite');
+  addLocateButton(L, map, 'locate-btn');
 
   WRECKS.forEach(w => {
     if (!w.coordinates) return;
@@ -560,6 +566,11 @@
     iconCollapse.style.display = isFs ? ''     : 'none';
     const mapEl = document.getElementById('wreck-map');
     mapEl.style.height = isFs ? window.innerHeight + 'px' : '';
+    // "Show my location" lives in the legend row, outside the map: carry it onto
+    // the map while fullscreen (bottom centre), and back afterwards.
+    const locBtn = document.getElementById('locate-btn');
+    if (isFs) { mapWrapper.appendChild(locBtn); locBtn.classList.add('in-fs'); }
+    else      { document.querySelector('.map-legend-row').appendChild(locBtn); locBtn.classList.remove('in-fs'); }
     setTimeout(() => map.invalidateSize(), 50);
   });
 

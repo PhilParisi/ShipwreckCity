@@ -87,7 +87,10 @@
 <!-- TARGETS BY TYPE MAP -->
 <div class="container" style="max-width:1320px;">
   <h2 class="index-section-heading" style="font-family:var(--font-display);font-size:42px;letter-spacing:1px;color:var(--text-primary);margin:24px 0 4px;">Targets by Type</h2>
-  <div class="map-legend" id="type-legend" style="flex-wrap:wrap;margin-top:8px;"></div>
+  <div class="map-legend-row" style="margin-top:8px;">
+    <div class="map-legend" id="type-legend" style="flex-wrap:wrap;"></div>
+    <button type="button" class="locate-btn" id="type-locate-btn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Show my location</span></button>
+  </div>
 </div>
 <div class="map-wrap container" style="position:relative;margin-bottom:32px;max-width:1320px;">
   <div class="map-wrapper" id="type-map-wrapper">
@@ -105,15 +108,20 @@
       </svg>
     </button>
   </div>
+  <!-- Public viewer link to the team's Google My Maps (not the /edit link, which needs sign-in) -->
+  <div class="mymaps-link"><a href="https://www.google.com/maps/d/viewer?mid=1tRSw7bO93iwkLzkNDG-qxL0EsZs-mLM&amp;usp=sharing" target="_blank" rel="noopener" class="download-btn">Open in Google My Maps →</a></div>
 </div>
 
 <!-- TARGETS BY EXPLORATION STATUS MAP -->
 <div class="container" style="max-width:1320px;">
   <h2 class="index-section-heading" style="font-family:var(--font-display);font-size:42px;letter-spacing:1px;color:var(--text-primary);margin:24px 0 4px;">Targets by When They Were Explored</h2>
-  <div class="map-legend" style="flex-wrap:wrap;margin-top:8px;">
-    <div class="legend-item"><div class="legend-dot" style="background:#4a9eba;"></div> Shipwreck City Explored</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#5a8a6a;"></div> Historically Explored</div>
-    <div class="legend-item"><div class="legend-dot" style="background:#c87941;"></div> Not Yet Explored</div>
+  <div class="map-legend-row" style="margin-top:8px;">
+    <div class="map-legend" style="flex-wrap:wrap;">
+      <div class="legend-item"><div class="legend-dot" style="background:#4a9eba;"></div> Shipwreck City Explored</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#5a8a6a;"></div> Historically Explored</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c87941;"></div> Not Fully Explored</div>
+    </div>
+    <button type="button" class="locate-btn" id="locate-btn" hidden><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg><span>Show my location</span></button>
   </div>
 </div>
 
@@ -248,6 +256,7 @@
     });
   }
   setupFullscreen(map, 'map-wrapper', 'map-fullscreen', 'full-map');
+  addLocateButton(L, map, 'locate-btn');
 
   // ── Targets by Type map (legend = CSV "Type (New)") ──────────────────────
   const typeMap = L.map('type-map', {
@@ -267,6 +276,7 @@
   });
   linkPopups(typeMap);
   setupFullscreen(typeMap, 'type-map-wrapper', 'type-map-fullscreen', 'type-map');
+  addLocateButton(L, typeMap, 'type-locate-btn');
 
   document.getElementById('type-legend').innerHTML = typeLegendHtml(WRECKS);
 

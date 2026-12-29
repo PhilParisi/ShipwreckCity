@@ -101,13 +101,145 @@ function yearDisplay(w) {
   return 'Unknown';
 }
 
-function coordDisplay(coords) {
+// Degrees, minutes, seconds to 0.1" (about 3 m), as [lat, lng] strings:
+// ['47°38\'59.9" N', '122°21\'19.2" W']. Works in tenths of a second so
+// rounding can never give 60.0".
+function coordDMS(coords) {
+  if (!coords) return ['—', ''];
+  const dms = (v, pos, neg) => {
+    const t = Math.round(Math.abs(v) * 36000);           // tenths of a second
+    const d = Math.floor(t / 36000);
+    const m = Math.floor((t % 36000) / 600);
+    const sec = ((t % 600) / 10).toFixed(1);
+    return `${d}°${String(m).padStart(2, '0')}'${sec.padStart(4, '0')}" ${v >= 0 ? pos : neg}`;
+  };
+  return [dms(coords[0], 'N', 'S'), dms(coords[1], 'E', 'W')];
+}
+
+// "Show my location" button for a Leaflet map: puts the visitor's GPS position
+// on the map as a blue dot with its accuracy circle, and follows them as they move
+// (handy on a boat). The browser asks permission first; it needs https.
+// buttonId is a <button class="locate-btn" hidden> beside the map's legend.
+function addLocateButton(L, map, buttonId, opts = {}) {
+  const btn = document.getElementById(buttonId);
+  if (!btn || !('geolocation' in navigator)) return;
+  btn.hidden = false;
+  const label = btn.querySelector('span');
+  const say = text => { label.textContent = text; };
+  let on = false, first = true, dot = null, ring = null;
+
+  btn.addEventListener('click', () => {
+    if (on) {                                     // second click: switch it off
+      map.stopLocate();
+      if (dot)  map.removeLayer(dot);
+      if (ring) map.removeLayer(ring);
+      dot = ring = null; on = false;
+      btn.classList.remove('active');
+      say('Show my location');
+      return;
+    }
+    on = true; first = true;
+    btn.classList.add('active');
+    say('Finding you…');
+    map.locate({ watch: true, enableHighAccuracy: true, maximumAge: 5000 });
+  });
+
+  map.on('locationfound', e => {
+    if (!on) return;
+    if (!dot) {
+      ring = L.circle(e.latlng, { radius: e.accuracy, color: '#2f8cff', weight: 1, fillColor: '#2f8cff', fillOpacity: 0.12, interactive: false }).addTo(map);
+      // Blue dot with a white ring that pulses outward (styles: .locate-dot in style.css).
+      dot  = L.marker(e.latlng, {
+        icon: L.divIcon({ className: 'locate-dot', html: '<span class="locate-pulse"></span><span class="locate-core"></span>', iconSize: [22, 22], iconAnchor: [11, 11] }),
+        interactive: false, keyboard: false, zIndexOffset: 1000,
+      }).addTo(map);
+    } else {
+      ring.setLatLng(e.latlng).setRadius(e.accuracy);
+      dot.setLatLng(e.latlng);
+    }
+    // Jump to them on the first fix, but only if they're near the lake;
+    // otherwise keep the targets in view and say how far away they are.
+    const km = map.distance(e.latlng, SITE_CONFIG.coordinates) / 1000;
+    if (first) {
+      first = false;
+      // opts.fitWith (a wreck page's mini map): frame both the visitor and the wreck.
+      if (km < 15 && opts.fitWith) map.fitBounds([e.latlng, opts.fitWith], { padding: [40, 40], maxZoom: 18 });
+      else if (km < 15) map.setView(e.latlng, Math.max(map.getZoom(), 16));
+    }
+    say(km < 15 ? 'Hide my location' : `You're ${Math.round(km)} km from Lake Union · Hide`);
+  });
+
+  map.on('locationerror', e => {
+    if (!on) return;
+    map.stopLocate(); on = false;
+    btn.classList.remove('active');
+    say(e.code === 1 ? 'Location blocked: allow it in your browser' : "Couldn't find your location · Try again");
+  });
+}
+
+// Signed decimal degrees, 5 places (about 1 m): "47.64996, -122.35533".
+function coordDecimal(coords) {
   if (!coords) return '—';
-  const lat  = coords[0].toFixed(4);
-  const lng  = coords[1].toFixed(4);
-  const latD = coords[0] >= 0 ? 'N' : 'S';
-  const lngD = coords[1] >= 0 ? 'E' : 'W';
-  return `${Math.abs(lat)}° ${latD}<br>${Math.abs(lng)}° ${lngD}`;
+  return `${coords[0].toFixed(5)}, ${coords[1].toFixed(5)}`;
+}
+
+// Copy text to the clipboard. Resolves true if it worked.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    // Older browsers: copy through a hidden text box.
+    const t = document.createElement('textarea');
+    t.value = text; t.style.cssText = 'position:fixed;opacity:0;';
+    document.body.appendChild(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    t.remove();
+    return ok;
+  }
+}
+
+// Fullscreen toggle for a map inside a .map-wrapper with a .map-fullscreen-btn.
+// Uses the browser's fullscreen where it can; iPhone Safari can't fullscreen
+// page elements, so there the wrapper is stretched over the page instead.
+// onChange(isFullscreen) runs after each switch.
+function setupMapFullscreen(map, wrapperId, buttonId, onChange) {
+  const wrapper = document.getElementById(wrapperId);
+  const btn     = document.getElementById(buttonId);
+  if (!wrapper || !btn) return;
+  btn.hidden = false;
+  const iconExpand   = btn.querySelector('.icon-expand');
+  const iconCollapse = btn.querySelector('.icon-collapse');
+  const native = !!(wrapper.requestFullscreen || wrapper.webkitRequestFullscreen);
+  let isFs = false;
+  const apply = on => {
+    isFs = on;
+    // Styles key off this class, not :fullscreen. A selector list that mixes in
+    // :-webkit-full-screen is thrown out whole by Firefox, which left the map
+    // 200px tall inside a fullscreen page.
+    wrapper.classList.toggle('is-fs', on);
+    iconExpand.style.display   = on ? 'none' : '';
+    iconCollapse.style.display = on ? ''     : 'none';
+    document.body.style.overflow = on && !native ? 'hidden' : '';
+    setTimeout(() => { map.invalidateSize(); if (onChange) onChange(on); }, 60);
+  };
+  btn.addEventListener('click', () => {
+    if (native) {
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) (wrapper.requestFullscreen || wrapper.webkitRequestFullscreen).call(wrapper);
+      else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    } else {
+      wrapper.classList.toggle('map-pseudo-fs');
+      apply(wrapper.classList.contains('map-pseudo-fs'));
+    }
+  });
+  const onNative = () => apply((document.fullscreenElement || document.webkitFullscreenElement) === wrapper);
+  document.addEventListener('fullscreenchange', onNative);
+  document.addEventListener('webkitfullscreenchange', onNative);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && wrapper.classList.contains('map-pseudo-fs')) {
+      wrapper.classList.remove('map-pseudo-fs'); apply(false);
+    }
+  });
 }
 
 // Custom Leaflet marker
